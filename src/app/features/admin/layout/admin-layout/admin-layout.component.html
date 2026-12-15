@@ -1,0 +1,114 @@
+<div class="flex min-h-screen bg-[#f5f0e8]">
+  @if (sidebarOpen()) {
+    <div
+      class="fixed inset-0 z-40 bg-ink/55 lg:hidden"
+      (click)="closeSidebar()"
+    ></div>
+  }
+
+  <aside
+    class="fixed inset-y-0 right-0 z-50 flex w-68 shrink-0 flex-col bg-ink px-3.5 py-5 text-[#f3eae0] transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
+    [class.translate-x-0]="sidebarOpen()"
+    [class.translate-x-full]="!sidebarOpen()"
+  >
+    <div class="flex items-center gap-3 border-b border-white/10 px-2 pb-5">
+      <span
+        class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-spice to-gold text-lg font-black text-white"
+      >
+        {{ store.settings().name.slice(0, 1) || 'م' }}
+      </span>
+      <div class="min-w-0">
+        <h2 class="truncate text-base font-black text-white">لوحة الإدارة</h2>
+        <p class="truncate text-xs text-[#b7aba0]">{{ store.settings().name }}</p>
+      </div>
+    </div>
+
+    <nav class="mt-4 flex flex-1 flex-col gap-1 overflow-y-auto" aria-label="قائمة الإدارة">
+      @for (item of navItems; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="!bg-spice !text-white"
+          class="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-bold text-[#cfc3b7] transition hover:bg-white/10 hover:text-white"
+          (click)="closeSidebar()"
+        >
+          <span>{{ item.icon }}</span>
+          <span>{{ item.label }}</span>
+          @if (item.path === '/admin/orders' && store.newOrdersCount() > 0) {
+            <span
+              class="ms-auto grid h-5.5 min-w-5.5 place-items-center rounded-full bg-wa px-1.5 text-xs font-black text-white"
+            >
+              {{ store.newOrdersCount() }}
+            </span>
+          }
+        </a>
+      }
+    </nav>
+
+    <div class="flex flex-col gap-2 border-t border-white/10 pt-4">
+      <a
+        routerLink="/"
+        class="block rounded-xl bg-white/10 px-3 py-2.5 text-center text-xs font-extrabold text-white transition hover:bg-white/20"
+      >
+        🌐 عرض الموقع للعملاء
+      </a>
+      <a
+        routerLink="/qr"
+        class="block rounded-xl bg-gold/20 px-3 py-2.5 text-center text-xs font-extrabold text-[#f3c46b] transition hover:bg-gold/30"
+      >
+        📱 استوديو QR Code
+      </a>
+      <button
+        type="button"
+        class="w-full cursor-pointer rounded-xl bg-red-500/20 px-3 py-2.5 text-xs font-extrabold text-red-300 transition hover:bg-red-500/30"
+        (click)="logout()"
+      >
+        🚪 تسجيل الخروج
+      </button>
+    </div>
+  </aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header
+      class="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-warm-border bg-white px-5 py-3.5"
+    >
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="grid h-9.5 w-9.5 cursor-pointer place-items-center rounded-xl border border-warm-border bg-cream text-lg font-black lg:hidden"
+          (click)="sidebarOpen.set(!sidebarOpen())"
+          aria-label="فتح القائمة"
+        >
+          ☰
+        </button>
+        <div>
+          <strong class="block text-sm font-black text-ink sm:text-base">
+            إدارة {{ store.settings().name }}
+          </strong>
+          <span class="text-xs text-ink-muted">
+            مرحباً، {{ auth.session().username || 'الأدمن' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a
+          routerLink="/admin/orders"
+          class="hidden items-center gap-1.5 rounded-full border border-warm-border bg-cream px-3.5 py-1.5 text-xs font-extrabold text-ink sm:inline-flex"
+        >
+          🧾 الطلبات الجديدة:
+          <span class="text-spice">{{ store.newOrdersCount() }}</span>
+        </a>
+        <a
+          routerLink="/menu"
+          class="rounded-full border border-warm-border bg-cream px-3.5 py-1.5 text-xs font-extrabold text-ink transition hover:border-spice"
+        >
+          👁️ معاينة المنيو
+        </a>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-6xl px-4 pt-6 pb-14 sm:px-6">
+      <router-outlet />
+    </main>
+  </div>
+</div>

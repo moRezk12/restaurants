@@ -1,0 +1,110 @@
+<section>
+  <div class="bg-gradient-to-l from-ink to-[#2f2017] py-10 text-white">
+    <div class="mx-auto max-w-7xl px-4">
+      <span class="mb-1 inline-block text-xs font-extrabold text-gold">فروعنا وأرقام التواصل</span>
+      <h1 class="text-2xl font-black sm:text-4xl">اختر الفرع الأقرب إليك</h1>
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#cfc1b3]">
+        لكل فرع رقم واتساب مخصص لاستقبال الطلبات بسرعة، مع اللوكيشن المباشر على خرائط جوجل وأرقام الاتصال.
+      </p>
+
+      @if (store.settings().hotline || store.settings().workingHoursSummary) {
+        <div class="mt-5 flex flex-wrap gap-3">
+          @if (store.settings().hotline) {
+            <a
+              [href]="'tel:' + store.settings().hotline"
+              class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm text-white"
+            >
+              ☎️ الخط الساخن: <strong dir="ltr">{{ store.settings().hotline }}</strong>
+            </a>
+          }
+          @if (store.settings().workingHoursSummary) {
+            <span
+              class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm text-white"
+            >
+              🕒 {{ store.settings().workingHoursSummary }}
+            </span>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-7xl px-4 pt-8 pb-14">
+    @if (store.branches().length === 0) {
+      <div class="mx-auto max-w-xl rounded-3xl border border-warm-border bg-white px-6 py-14 text-center">
+        <div class="mb-3 text-5xl">📍</div>
+        <h2 class="text-xl font-black text-ink">لا توجد فروع مضافة حتى الآن</h2>
+        <p class="mt-2 mb-6 text-sm text-ink-muted">
+          أضف فروع مطعمك مع عنوان كل فرع، رابط خرائط جوجل، أرقام الموبايل، ورقم الواتساب الخاص بكل فرع من لوحة التحكم.
+        </p>
+        <a
+          routerLink="/admin/branches"
+          class="inline-flex rounded-xl bg-spice px-6 py-3 text-sm font-extrabold text-white transition hover:bg-spice-dark"
+        >
+          + إضافة أول فرع من لوحة التحكم
+        </a>
+      </div>
+    } @else {
+      @if (cities().length > 1) {
+        <div class="mb-6 flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="cursor-pointer rounded-full border px-4 py-2 text-xs font-bold transition"
+            [class]="
+              selectedCity() === 'all'
+                ? 'border-ink bg-ink text-white'
+                : 'border-warm-border bg-white text-[#4f443b]'
+            "
+            (click)="selectedCity.set('all')"
+          >
+            جميع المدن ({{ store.branches().length }})
+          </button>
+          @for (city of cities(); track city) {
+            <button
+              type="button"
+              class="cursor-pointer rounded-full border px-4 py-2 text-xs font-bold transition"
+              [class]="
+                selectedCity() === city
+                  ? 'border-ink bg-ink text-white'
+                  : 'border-warm-border bg-white text-[#4f443b]'
+              "
+              (click)="selectedCity.set(city)"
+            >
+              {{ city }}
+            </button>
+          }
+        </div>
+      }
+
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        @for (branch of filteredBranches(); track branch.id) {
+          <app-branch-card
+            [branch]="branch"
+            [isSelected]="store.selectedBranch()?.id === branch.id"
+            [currency]="store.settings().currency"
+            (selectBranch)="onOrderFromBranch($event)"
+          />
+        }
+      </div>
+    }
+
+    @if (store.enabledSocialLinks().length > 0) {
+      <section
+        class="mt-10 flex flex-col justify-between gap-5 rounded-3xl border border-warm-border bg-white p-7 lg:flex-row lg:items-center"
+      >
+        <div>
+          <h2 class="text-xl font-black text-ink">تابع عروضنا اليومية على السوشيال ميديا</h2>
+          <p class="mt-1 text-sm text-ink-muted">
+            تواصل معنا أو شاهد أحدث الأطباق والخصومات الحصرية على حساباتنا الرسمية.
+          </p>
+        </div>
+        <app-social-icons
+          [links]="store.enabledSocialLinks()"
+          variant="colorful"
+          size="lg"
+          [showLabels]="true"
+        />
+      </section>
+    }
+  </div>
+</section>

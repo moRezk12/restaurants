@@ -1,0 +1,90 @@
+<div class="flex flex-col gap-2.5">
+  <div class="flex items-center justify-between gap-2">
+    <label class="text-sm font-bold text-ink">{{ label() }}</label>
+    <div class="flex items-center gap-3">
+      @if (showPresets()) {
+        <button
+          type="button"
+          class="cursor-pointer text-xs font-bold text-spice hover:underline"
+          (click)="showGallery.set(!showGallery())"
+        >
+          {{ showGallery() ? 'إخفاء المعرض' : 'اختيار من صور جاهزة' }}
+        </button>
+      }
+      @if (value()) {
+        <button
+          type="button"
+          class="cursor-pointer text-xs font-bold text-red-600 hover:underline"
+          (click)="clearImage()"
+        >
+          إزالة
+        </button>
+      }
+    </div>
+  </div>
+
+  <div
+    class="flex flex-wrap items-center gap-4 rounded-2xl border-2 border-dashed p-3.5 transition-colors"
+    [class.border-spice]="isDragging()"
+    [class.bg-orange-50]="isDragging()"
+    [class.border-[#dcd0c0]]="!isDragging()"
+    [class.bg-cream]="!isDragging()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+  >
+    @if (value()) {
+      <img
+        [src]="value()"
+        alt="معاينة الصورة"
+        class="h-18 w-24 shrink-0 rounded-xl border border-warm-border object-cover"
+        onerror="this.src='images/hero-feast.jpg'"
+      />
+    }
+    <div class="min-w-48 flex-1">
+      @if (isProcessing()) {
+        <p class="text-sm font-bold text-ink">جاري معالجة وضغط الصورة...</p>
+      } @else {
+        <p class="text-sm font-bold text-ink">اسحب الصورة هنا أو اضغط للرفع من جهازك</p>
+        <p class="mt-0.5 mb-2 text-xs text-ink-muted">يدعم JPG, PNG, WebP — يتم الضغط تلقائياً للسرعة</p>
+        <label
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-ink px-3.5 py-2 text-xs font-bold text-white transition hover:bg-spice"
+        >
+          <span>📁 رفع صورة من الجهاز</span>
+          <input type="file" accept="image/*" class="sr-only" (change)="onFileSelected($event)" />
+        </label>
+      }
+    </div>
+  </div>
+
+  <input
+    type="text"
+    dir="ltr"
+    class="w-full rounded-xl border border-warm-border bg-white px-3.5 py-2 text-xs text-ink focus:border-spice focus:outline-none"
+    [value]="value().startsWith('data:') ? '' : value()"
+    (input)="onUrlInput($event)"
+    placeholder="أو الصق رابط صورة مباشر (https://...)"
+  />
+
+  @if (showPresets() && showGallery()) {
+    <div class="grid grid-cols-2 gap-2 rounded-2xl bg-warm-tint p-2.5 sm:grid-cols-4">
+      @for (preset of presetGallery; track preset.url) {
+        <button
+          type="button"
+          class="flex cursor-pointer flex-col gap-1 rounded-xl border-2 bg-white p-1.5 text-center transition"
+          [class.border-spice]="value() === preset.url"
+          [class.border-transparent]="value() !== preset.url"
+          (click)="selectPreset(preset.url)"
+        >
+          <img
+            [src]="preset.url"
+            [alt]="preset.label"
+            class="h-14 w-full rounded-lg object-cover"
+            onerror="this.src='images/hero-feast.jpg'"
+          />
+          <span class="text-[11px] font-bold text-ink">{{ preset.label }}</span>
+        </button>
+      }
+    </div>
+  }
+</div>

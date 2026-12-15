@@ -1,0 +1,192 @@
+<section>
+  <div class="no-print bg-gradient-to-l from-ink to-[#2e1f16] py-9 text-white">
+    <div class="mx-auto max-w-7xl px-4">
+      <span class="mb-1 inline-block text-xs font-extrabold text-gold">استوديو QR Code</span>
+      <h1 class="text-2xl font-black sm:text-4xl">رمز QR للمنيو والفروع والطاولات</h1>
+      <p class="mt-2 max-w-xl text-sm text-[#d2c3b5]">
+        امسح الكود مباشرة أو حمّل بطاقة الطاولة بدقة عالية لطباعتها ووضعها في الفروع والطاولات.
+      </p>
+    </div>
+  </div>
+
+  <div
+    class="mx-auto grid max-w-7xl grid-cols-1 items-start gap-7 px-4 pt-8 pb-14 lg:grid-cols-[1.15fr_0.85fr]"
+  >
+    <div class="no-print flex flex-col gap-5">
+      <div class="rounded-2xl border border-warm-border bg-white p-5">
+        <h2 class="mb-3.5 text-base font-black text-ink">1. اختر نوع رمز QR</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            class="cursor-pointer rounded-xl border-2 px-3 py-3 text-sm font-extrabold transition"
+            [class]="
+              mode() === 'menu'
+                ? 'border-ink bg-ink text-white'
+                : 'border-warm-border bg-cream text-ink'
+            "
+            (click)="mode.set('menu')"
+          >
+            🍽️ المنيو الرئيسي
+          </button>
+          <button
+            type="button"
+            class="cursor-pointer rounded-xl border-2 px-3 py-3 text-sm font-extrabold transition"
+            [class]="
+              mode() === 'branch'
+                ? 'border-ink bg-ink text-white'
+                : 'border-warm-border bg-cream text-ink'
+            "
+            (click)="mode.set('branch')"
+          >
+            📍 فرع محدد
+          </button>
+          <button
+            type="button"
+            class="cursor-pointer rounded-xl border-2 px-3 py-3 text-sm font-extrabold transition"
+            [class]="
+              mode() === 'table'
+                ? 'border-ink bg-ink text-white'
+                : 'border-warm-border bg-cream text-ink'
+            "
+            (click)="mode.set('table')"
+          >
+            🪑 طاولة داخل فرع
+          </button>
+          <button
+            type="button"
+            class="cursor-pointer rounded-xl border-2 px-3 py-3 text-sm font-extrabold transition"
+            [class]="
+              mode() === 'whatsapp'
+                ? 'border-ink bg-ink text-white'
+                : 'border-warm-border bg-cream text-ink'
+            "
+            (click)="mode.set('whatsapp')"
+          >
+            💬 واتساب الفرع
+          </button>
+        </div>
+      </div>
+
+      @if (mode() !== 'menu') {
+        <div class="rounded-2xl border border-warm-border bg-white p-5">
+          <h2 class="mb-3.5 text-base font-black text-ink">
+            2. إعدادات الفرع {{ mode() === 'table' ? 'والطاولة' : '' }}
+          </h2>
+          <div class="flex flex-col gap-3.5">
+            <div>
+              <label for="qr-branch" class="mb-1.5 block text-xs font-extrabold text-ink">
+                اختر الفرع
+              </label>
+              @if (store.branches().length === 0) {
+                <p class="rounded-xl bg-amber-50 p-3 text-xs font-bold text-amber-800">
+                  لم تتم إضافة فروع بعد. أضف فروعك من لوحة التحكم لتوليد QR لكل فرع.
+                </p>
+              } @else {
+                <select
+                  id="qr-branch"
+                  class="w-full rounded-xl border border-warm-border bg-white px-3.5 py-2.5 text-sm font-bold text-ink"
+                  [ngModel]="selectedBranchId()"
+                  (ngModelChange)="selectedBranchId.set($event)"
+                >
+                  @for (branch of store.branches(); track branch.id) {
+                    <option [value]="branch.id">{{ branch.name }} — {{ branch.city }}</option>
+                  }
+                </select>
+              }
+            </div>
+
+            @if (mode() === 'table') {
+              <div>
+                <label for="qr-table" class="mb-1.5 block text-xs font-extrabold text-ink">
+                  رقم الطاولة
+                </label>
+                <input
+                  id="qr-table"
+                  type="text"
+                  class="w-full rounded-xl border border-warm-border bg-white px-3.5 py-2.5 text-sm"
+                  [ngModel]="tableNumber()"
+                  (ngModelChange)="tableNumber.set($event)"
+                  placeholder="مثال: 5"
+                />
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="rounded-2xl border border-warm-border bg-white p-5">
+        <h2 class="mb-3.5 text-base font-black text-ink">تخصيص الشكل والطباعة</h2>
+        <div class="flex flex-col gap-4">
+          <div>
+            <label for="qr-caption" class="mb-1.5 block text-xs font-extrabold text-ink">
+              العبارة أسفل الرمز
+            </label>
+            <input
+              id="qr-caption"
+              type="text"
+              class="w-full rounded-xl border border-warm-border bg-white px-3.5 py-2.5 text-sm"
+              [ngModel]="caption()"
+              (ngModelChange)="caption.set($event)"
+            />
+          </div>
+
+          <div>
+            <label class="mb-2 block text-xs font-extrabold text-ink">لون رمز QR</label>
+            <div class="flex flex-wrap gap-2">
+              @for (preset of colorPresets; track preset.hex) {
+                <button
+                  type="button"
+                  class="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 px-3 py-1.5 text-xs font-bold transition"
+                  [class]="
+                    foregroundColor() === preset.hex
+                      ? 'border-spice bg-orange-50'
+                      : 'border-warm-border bg-white'
+                  "
+                  (click)="foregroundColor.set(preset.hex)"
+                >
+                  <span class="h-4 w-4 rounded-full" [style.background]="preset.hex"></span>
+                  <span>{{ preset.label }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            class="flex-1 basis-52 cursor-pointer rounded-xl bg-spice px-4 py-3 text-sm font-extrabold text-white transition hover:bg-spice-dark"
+            (click)="downloadPng()"
+          >
+            ⬇️ تحميل بطاقة PNG للطباعة
+          </button>
+          <button
+            type="button"
+            class="cursor-pointer rounded-xl bg-ink px-4 py-3 text-sm font-extrabold text-white"
+            (click)="printCard()"
+          >
+            🖨️ طباعة
+          </button>
+          <button
+            type="button"
+            class="cursor-pointer rounded-xl border border-warm-border bg-warm-tint px-4 py-3 text-sm font-extrabold text-ink"
+            (click)="copyUrl()"
+          >
+            🔗 نسخ الرابط
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <app-qr-display
+        #qrDisplay
+        [value]="targetUrl()"
+        [title]="store.settings().name"
+        [subtitle]="subtitle()"
+        [caption]="caption()"
+        [foregroundColor]="foregroundColor()"
+      />
+    </div>
+  </div>
+</section>

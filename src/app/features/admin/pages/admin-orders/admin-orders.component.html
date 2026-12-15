@@ -1,0 +1,250 @@
+<section>
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-black text-ink">سجل طلبات الواتساب</h1>
+      <p class="text-sm text-ink-muted">
+        تظهر هنا جميع الطلبات المرسلة للواتساب لحظياً — بمجرد تأكيد الأوردر يُغلق نهائياً ولا يمكن إلغاؤه أو حذفه.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+      [disabled]="filteredOrders().length === 0"
+      (click)="exportOrdersExcel()"
+    >
+      <span>📊</span>
+      <span>تصدير إلى Excel (.xlsx)</span>
+    </button>
+  </div>
+
+  <!-- Quick Status Filter Chips -->
+  <div class="mb-5 flex flex-wrap gap-2">
+    <button
+      type="button"
+      class="cursor-pointer rounded-full border px-4 py-2 text-xs font-extrabold transition"
+      [class]="
+        statusFilter() === 'all'
+          ? 'border-ink bg-ink text-white'
+          : 'border-warm-border bg-white text-ink'
+      "
+      (click)="statusFilter.set('all')"
+    >
+      الكل ({{ store.orders().length }})
+    </button>
+    <button
+      type="button"
+      class="cursor-pointer rounded-full border px-4 py-2 text-xs font-extrabold transition"
+      [class]="
+        statusFilter() === 'new'
+          ? 'border-sky-600 bg-sky-600 text-white'
+          : 'border-sky-200 bg-sky-50 text-sky-800'
+      "
+      (click)="statusFilter.set('new')"
+    >
+      جديد ({{ store.newOrdersCount() }})
+    </button>
+    <button
+      type="button"
+      class="cursor-pointer rounded-full border px-4 py-2 text-xs font-extrabold transition"
+      [class]="
+        statusFilter() === 'preparing'
+          ? 'border-amber-600 bg-amber-600 text-white'
+          : 'border-amber-200 bg-amber-50 text-amber-800'
+      "
+      (click)="statusFilter.set('preparing')"
+    >
+      قيد التحضير ({{ store.preparingOrdersCount() }})
+    </button>
+    <button
+      type="button"
+      class="cursor-pointer rounded-full border px-4 py-2 text-xs font-extrabold transition"
+      [class]="
+        statusFilter() === 'completed'
+          ? 'border-wa bg-wa text-white'
+          : 'border-green-200 bg-green-50 text-green-800'
+      "
+      (click)="statusFilter.set('completed')"
+    >
+      ✓ تم التأكيد ({{ store.completedOrdersCount() }})
+    </button>
+    <button
+      type="button"
+      class="cursor-pointer rounded-full border px-4 py-2 text-xs font-extrabold transition"
+      [class]="
+        statusFilter() === 'cancelled'
+          ? 'border-red-600 bg-red-600 text-white'
+          : 'border-red-200 bg-red-50 text-red-700'
+      "
+      (click)="statusFilter.set('cancelled')"
+    >
+      ✕ ملغي ({{ store.cancelledOrdersCount() }})
+    </button>
+  </div>
+
+  <div class="rounded-2xl border border-warm-border bg-white p-5">
+    @if (store.branches().length > 0) {
+      <div class="mb-5 flex flex-wrap gap-3">
+        <select
+          class="rounded-xl border border-warm-border bg-white px-3.5 py-2 text-xs font-bold text-ink"
+          [ngModel]="branchFilter()"
+          (ngModelChange)="branchFilter.set($event)"
+        >
+          <option value="all">جميع الفروع</option>
+          @for (branch of store.branches(); track branch.id) {
+            <option [value]="branch.id">{{ branch.name }}</option>
+          }
+        </select>
+      </div>
+    }
+
+    @if (filteredOrders().length === 0) {
+      <div class="py-12 text-center text-sm text-ink-muted">
+        لا توجد طلبات مطابقة حالياً. عند إتمام أي طلب من السلة سيظهر هنا فوراً.
+      </div>
+    } @else {
+      <div class="flex flex-col gap-4">
+        @for (order of filteredOrders(); track order.id) {
+          <article
+            class="rounded-2xl border-2 p-4 transition"
+            [class]="
+              order.status === 'completed'
+                ? 'border-green-200 bg-green-50/40'
+                : order.status === 'cancelled'
+                  ? 'border-red-200 bg-red-50/40'
+                  : 'border-warm-border bg-cream'
+            "
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <strong class="text-base font-black text-ink">{{ order.orderNumber }}</strong>
+                <span class="rounded-full bg-white px-2.5 py-0.5 text-xs font-extrabold text-spice">
+                  {{ order.branchName }}
+                </span>
+                <span
+                  class="rounded-full px-2.5 py-0.5 text-xs font-extrabold"
+                  [class]="
+                    order.status === 'completed'
+                      ? 'bg-green-600 text-white'
+                      : order.status === 'cancelled'
+                        ? 'bg-red-600 text-white'
+                        : order.status === 'preparing'
+                          ? 'bg-amber-500 text-white'
+                          : 'bg-sky-600 text-white'
+                  "
+                >
+                  {{ statusLabels[order.status] }}
+                </span>
+                <span class="rounded-full bg-stone-200/80 px-2.5 py-0.5 text-[11px] font-bold text-stone-700">
+                  🔒 أُرسل للواتساب مرة واحدة
+                </span>
+                <small class="text-xs text-ink-muted">{{ order.createdAt | date: 'short' }}</small>
+              </div>
+              <strong class="text-lg font-black text-spice">
+                {{ order.total }} {{ order.currency }}
+              </strong>
+            </div>
+
+            <div class="my-3 flex flex-wrap gap-3 text-xs font-bold text-[#4f443b]">
+              <span>👤 {{ order.customer.name }}</span>
+              <a [href]="'tel:' + order.customer.phone" dir="ltr" class="font-extrabold text-ink underline">
+                📞 {{ order.customer.phone }}
+              </a>
+              @if (order.customer.address) {
+                <span>🏠 {{ order.customer.address }}</span>
+              }
+              @if (order.customer.tableNumber) {
+                <span>🪑 طاولة {{ order.customer.tableNumber }}</span>
+              }
+              @if (order.customer.notes) {
+                <span class="text-spice-dark">📝 {{ order.customer.notes }}</span>
+              }
+            </div>
+
+            <ul
+              class="flex flex-col gap-1.5 border-y border-dashed border-warm-border py-3 text-sm"
+            >
+              @for (item of order.items; track item.cartItemId) {
+                <li class="flex justify-between gap-2">
+                  <span>
+                    {{ item.quantity }}× <strong>{{ item.name }}</strong>
+                    @if (item.selectedVariant) {
+                      <small class="text-ink-muted">({{ item.selectedVariant.name }})</small>
+                    }
+                  </span>
+                  <strong>{{ item.unitPrice * item.quantity }} {{ order.currency }}</strong>
+                </li>
+              }
+            </ul>
+
+            <!-- Action Controls: Confirmed orders are permanently locked (cannot cancel or delete) -->
+            <div class="mt-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                @if (order.status === 'completed') {
+                  <span
+                    class="inline-flex items-center gap-1.5 rounded-xl border border-green-300 bg-green-100 px-3.5 py-2 text-xs font-extrabold text-green-900"
+                  >
+                    🔒 أوردر مؤكد ونهائي (لا يمكن إلغاؤه أو حذفه)
+                  </span>
+                  @if (order.confirmedAt) {
+                    <small class="text-xs font-bold text-green-800">
+                      توقيت التأكيد: {{ order.confirmedAt | date: 'short' }}
+                    </small>
+                  }
+                } @else {
+                  @if (order.status === 'new') {
+                    <button
+                      type="button"
+                      class="cursor-pointer rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-amber-600"
+                      (click)="markPreparing(order)"
+                    >
+                      ⏳ قيد التحضير
+                    </button>
+                  }
+
+                  <button
+                    type="button"
+                    class="cursor-pointer rounded-xl bg-wa px-4 py-2 text-xs font-extrabold text-white transition hover:bg-wa-dark"
+                    (click)="confirmOrder(order)"
+                  >
+                    ✓ تأكيد تم الأوردر
+                  </button>
+
+                  @if (order.status !== 'cancelled') {
+                    <button
+                      type="button"
+                      class="cursor-pointer rounded-xl bg-red-600 px-4 py-2 text-xs font-extrabold text-white transition hover:bg-red-700"
+                      (click)="cancelOrder(order)"
+                    >
+                      ✕ إلغاء الأوردر
+                    </button>
+                  }
+                }
+              </div>
+
+              <div class="flex items-center gap-2">
+                <a
+                  [href]="whatsapp.buildChatUrl(order.customer.phone, 'مرحباً ' + order.customer.name + '، بخصوص طلبك رقم ' + order.orderNumber)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="rounded-xl border border-green-300 bg-white px-3 py-2 text-xs font-extrabold text-wa-dark transition hover:bg-green-50"
+                >
+                  💬 مراسلة العميل
+                </a>
+                @if (order.status !== 'completed') {
+                  <button
+                    type="button"
+                    class="cursor-pointer rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-extrabold text-red-600 hover:bg-red-50"
+                    (click)="deleteOrder(order)"
+                  >
+                    حذف
+                  </button>
+                }
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>

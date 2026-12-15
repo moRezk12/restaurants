@@ -1,0 +1,376 @@
+<div>
+  <!-- Hero Section -->
+  <section class="relative flex min-h-[34rem] items-center overflow-hidden py-14 text-white">
+    <div class="absolute inset-0 z-0">
+      <img
+        [src]="store.settings().heroImageUrl || 'images/hero-feast.jpg'"
+        [alt]="store.settings().name"
+        class="h-full w-full object-cover"
+        onerror="this.src='images/hero-feast.jpg'"
+      />
+      <div
+        class="absolute inset-0 bg-gradient-to-l from-ink/95 via-ink/80 to-ink/65"
+      ></div>
+    </div>
+
+    <div
+      class="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-9 px-4 lg:grid-cols-[1.25fr_0.85fr]"
+    >
+      <div>
+        @if (store.settings().englishName) {
+          <span
+            class="mb-3.5 inline-block rounded-full border border-gold/45 bg-gold/20 px-3.5 py-1 text-xs font-extrabold tracking-widest text-[#f4c66d]"
+          >
+            ✦ {{ store.settings().englishName }}
+          </span>
+        }
+        <h1 class="text-3xl leading-tight font-black text-white sm:text-5xl">
+          {{ store.settings().name }}
+        </h1>
+        @if (store.settings().tagline) {
+          <p class="mt-3 text-lg font-bold text-[#f4d9b5] sm:text-xl">
+            {{ store.settings().tagline }}
+          </p>
+        }
+        @if (store.settings().description) {
+          <p class="mt-3 max-w-xl text-sm leading-relaxed text-[#d6c8ba]">
+            {{ store.settings().description }}
+          </p>
+        }
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a
+            routerLink="/menu"
+            class="inline-flex items-center justify-center rounded-xl bg-spice px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-spice/35 transition hover:bg-spice-dark"
+          >
+            🍽️ تصفح المنيو الكامل
+          </a>
+          <a
+            routerLink="/branches"
+            class="inline-flex items-center justify-center rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/20"
+          >
+            📍 فروعنا وأرقام التواصل
+          </a>
+          <a
+            routerLink="/qr"
+            class="inline-flex items-center justify-center rounded-xl bg-gold/20 px-4 py-3 text-sm font-extrabold text-[#f4c66d] transition hover:bg-gold/30"
+          >
+            📱 رمز QR
+          </a>
+        </div>
+
+        @if (store.enabledSocialLinks().length > 0) {
+          <div class="mt-6 flex flex-wrap items-center gap-3 text-xs font-bold text-[#d6c8ba]">
+            <span>تابعنا:</span>
+            <app-social-icons [links]="store.enabledSocialLinks()" variant="dark" size="sm" />
+          </div>
+        }
+      </div>
+
+      <div class="rounded-3xl border border-white/15 bg-ink/80 p-6 backdrop-blur-md">
+        <h3 class="mb-4 text-lg font-black text-[#f4c66d]">اطلب بسهولة في 3 خطوات</h3>
+        <ol class="flex flex-col gap-4">
+          <li class="flex items-start gap-3">
+            <span
+              class="grid h-7.5 w-7.5 shrink-0 place-items-center rounded-full bg-spice text-xs font-black text-white"
+            >
+              1
+            </span>
+            <div>
+              <strong class="block text-sm text-white">اختر أصنافك من المنيو</strong>
+              <p class="mt-0.5 text-xs leading-relaxed text-[#cbbeb0]">
+                أضف الأطباق والحلويات والمشروبات للسلة مع تخصيص الإضافات.
+              </p>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span
+              class="grid h-7.5 w-7.5 shrink-0 place-items-center rounded-full bg-spice text-xs font-black text-white"
+            >
+              2
+            </span>
+            <div>
+              <strong class="block text-sm text-white">حدد الفرع الأقرب لك</strong>
+              <p class="mt-0.5 text-xs leading-relaxed text-[#cbbeb0]">
+                كل فرع مرتبط برقم واتساب مستقل لتوصيل أسرع وأدق.
+              </p>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span
+              class="grid h-7.5 w-7.5 shrink-0 place-items-center rounded-full bg-spice text-xs font-black text-white"
+            >
+              3
+            </span>
+            <div>
+              <strong class="block text-sm text-white">اضغط حفظ وإرسال للواتساب</strong>
+              <p class="mt-0.5 text-xs leading-relaxed text-[#cbbeb0]">
+                يُحفظ طلبك مرة واحدة ويُرسل مباشرة لرقم واتساب الفرع ويظهر في لوحة التحكم.
+              </p>
+            </div>
+          </li>
+        </ol>
+        <a
+          routerLink="/cart"
+          class="mt-5 block rounded-xl bg-wa px-4 py-3 text-center text-sm font-extrabold text-white transition hover:bg-wa-dark"
+        >
+          انتقل للسلة ({{ cart.totalCount() }} صنف) ←
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Highlights Strip -->
+  <section class="relative z-10 -mt-7">
+    <div class="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-4 sm:grid-cols-2 lg:grid-cols-4">
+      @for (item of highlights(); track item.id) {
+        <div class="rounded-2xl border border-warm-border bg-white p-5 shadow-md shadow-ink/5">
+          <span
+            class="mb-2 inline-block rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-black text-spice"
+          >
+            {{ item.metric }}
+          </span>
+          <h3 class="text-base font-extrabold text-ink">{{ item.title }}</h3>
+          <p class="mt-1 text-xs leading-relaxed text-ink-muted">{{ item.description }}</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Quick Setup Card when site starts empty -->
+  @if (
+    store.activeCategories().length === 0 &&
+    store.availableMenuItems().length === 0 &&
+    store.branches().length === 0
+  ) {
+    <section class="py-14">
+      <div class="mx-auto max-w-4xl px-4">
+        <div class="rounded-3xl border border-warm-border bg-white p-8 text-center shadow-sm">
+          <div class="mb-3 text-5xl">🚀</div>
+          <h2 class="text-2xl font-black text-ink">ابدأ ببناء موقع مطعمك من الصفر</h2>
+          <p class="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
+            تم تصفير جميع البيانات بنجاح! ادخل الآن إلى لوحة تحكم الأدمن لإضافة أقسام المنيو، الأصناف وصورها، فروعك وأرقام الواتساب، وحسابات السوشيال ميديا — وكل شيء سينعكس هنا فوراً.
+          </p>
+          <div class="mt-6 flex flex-wrap justify-center gap-3">
+            <a
+              routerLink="/admin/settings"
+              class="rounded-xl bg-ink px-5 py-3 text-sm font-extrabold text-white transition hover:bg-spice"
+            >
+              ⚙️ إعدادات المطعم والسوشيال
+            </a>
+            <a
+              routerLink="/admin/categories"
+              class="rounded-xl bg-spice px-5 py-3 text-sm font-extrabold text-white transition hover:bg-spice-dark"
+            >
+              📂 إضافة الأقسام
+            </a>
+            <a
+              routerLink="/admin/menu"
+              class="rounded-xl border border-warm-border bg-cream px-5 py-3 text-sm font-extrabold text-ink transition hover:border-spice"
+            >
+              🍽️ إضافة الأصناف
+            </a>
+            <a
+              routerLink="/admin/branches"
+              class="rounded-xl bg-wa px-5 py-3 text-sm font-extrabold text-white transition hover:bg-wa-dark"
+            >
+              📍 إضافة الفروع والواتساب
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- Menu Categories Section -->
+  @if (store.activeCategories().length > 0) {
+    <section class="pt-14 pb-4">
+      <div class="mx-auto max-w-7xl px-4">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span class="mb-1 inline-block text-xs font-extrabold text-spice">أقسام المنيو</span>
+            <h2 class="text-2xl font-black text-ink sm:text-3xl">استكشف مطبخنا حسب القسم</h2>
+          </div>
+          <a routerLink="/menu" class="text-sm font-extrabold text-spice hover:underline">
+            عرض المنيو بالكامل ←
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          @for (cat of store.activeCategories(); track cat.id) {
+            <a
+              routerLink="/menu"
+              [queryParams]="{ category: cat.id }"
+              class="flex flex-col overflow-hidden rounded-2xl border border-warm-border bg-white transition hover:-translate-y-1 hover:shadow-lg"
+            >
+              <div class="relative h-36">
+                <img
+                  [src]="cat.imageUrl || 'images/hero-feast.jpg'"
+                  [alt]="cat.name"
+                  loading="lazy"
+                  class="h-full w-full object-cover"
+                  onerror="this.src='images/hero-feast.jpg'"
+                />
+                <span
+                  class="absolute right-2.5 bottom-2.5 grid h-9 w-9 place-items-center rounded-xl bg-white/95 text-lg shadow"
+                >
+                  {{ cat.icon }}
+                </span>
+              </div>
+              <div class="p-4">
+                <h3 class="text-base font-extrabold text-ink">{{ cat.name }}</h3>
+                @if (cat.description) {
+                  <p class="mt-1 mb-2 text-xs leading-relaxed text-ink-muted">{{ cat.description }}</p>
+                }
+                <span class="text-xs font-extrabold text-spice">
+                  {{ store.getItemCountInCategory(cat.id) }} صنف
+                </span>
+              </div>
+            </a>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- Featured Dishes Section -->
+  @if (featuredDishes().length > 0) {
+    <section class="mt-8 bg-warm-tint py-14">
+      <div class="mx-auto max-w-7xl px-4">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span class="mb-1 inline-block text-xs font-extrabold text-spice">اختيارات الشيف</span>
+            <h2 class="text-2xl font-black text-ink sm:text-3xl">الأصناف الأكثر طلباً</h2>
+          </div>
+          <a routerLink="/menu" class="text-sm font-extrabold text-spice hover:underline">
+            تصفح كل الأصناف ←
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          @for (dish of featuredDishes(); track dish.id) {
+            <app-menu-item-card
+              [item]="dish"
+              [categoryName]="store.getCategoryName(dish.categoryId)"
+              [currency]="store.settings().currency"
+              (openDetail)="activeDish.set($event)"
+              (quickAdd)="onQuickAdd($event)"
+            />
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- Branches Preview Section -->
+  @if (store.branches().length > 0) {
+    <section class="pt-14 pb-4">
+      <div class="mx-auto max-w-7xl px-4">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span class="mb-1 inline-block text-xs font-extrabold text-spice">فروعنا</span>
+            <h2 class="text-2xl font-black text-ink sm:text-3xl">تواصل مع الفرع الأقرب إليك</h2>
+          </div>
+          <a routerLink="/branches" class="text-sm font-extrabold text-spice hover:underline">
+            جميع الفروع واللوكيشن ←
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          @for (branch of store.branches(); track branch.id) {
+            <div class="flex flex-col gap-2 rounded-2xl border border-warm-border bg-white p-5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-black text-ink">{{ branch.name }}</h3>
+                <span class="rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-extrabold text-spice-dark">
+                  {{ branch.city }}
+                </span>
+              </div>
+              <p class="text-xs leading-relaxed text-ink-muted">📍 {{ branch.address }}</p>
+              <p class="text-xs text-ink-muted">🕒 {{ branch.workingHours }}</p>
+              <p class="text-xs text-ink-muted">
+                💬 واتساب الفرع:
+                <strong dir="ltr" class="text-wa-dark">
+                  +{{ whatsapp.normalizePhone(branch.whatsappNumber) }}
+                </strong>
+              </p>
+              <div class="mt-auto grid grid-cols-3 gap-2 pt-3">
+                <button
+                  type="button"
+                  class="cursor-pointer rounded-xl bg-spice px-2 py-2 text-xs font-extrabold text-white transition hover:bg-spice-dark"
+                  (click)="selectBranchAndOrder(branch)"
+                >
+                  اطلب منه
+                </button>
+                <a
+                  [href]="branch.mapsUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="rounded-xl bg-ink px-2 py-2 text-center text-xs font-extrabold text-white"
+                >
+                  الخريطة
+                </a>
+                <a
+                  [href]="whatsapp.buildChatUrl(branch.whatsappNumber)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="rounded-xl bg-wa px-2 py-2 text-center text-xs font-extrabold text-white"
+                >
+                  واتساب
+                </a>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- QR Code Promo -->
+  <section class="pt-12 pb-4">
+    <div class="mx-auto max-w-7xl px-4">
+      <div
+        class="flex flex-col items-center justify-between gap-6 rounded-3xl bg-gradient-to-l from-ink to-[#342115] p-8 text-white md:flex-row md:px-12"
+      >
+        <div>
+          <span class="mb-2 inline-block rounded-full bg-gold/20 px-3 py-1 text-xs font-extrabold text-[#f3c46b]">
+            📱 المنيو الذكي للطاولات
+          </span>
+          <h2 class="text-xl font-black sm:text-3xl">
+            امسح رمز QR لتصفح المنيو من أي موبايل فوراً
+          </h2>
+          <p class="mt-2 max-w-xl text-sm text-[#d6c8ba]">
+            ولّد وحمّل رمز QR خاص بالمطعم أو لكل فرع أو لكل طاولة جاهز للطباعة بدقة عالية.
+          </p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <a
+              routerLink="/qr"
+              class="rounded-xl bg-spice px-5 py-3 text-sm font-extrabold text-white transition hover:bg-spice-dark"
+            >
+              فتح استوديو QR Code ←
+            </a>
+            <a
+              routerLink="/admin"
+              class="rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/20"
+            >
+              دخول لوحة تحكم الأدمن
+            </a>
+          </div>
+        </div>
+        <div
+          class="flex h-32 w-32 shrink-0 flex-col items-center justify-center rounded-2xl border-4 border-gold bg-white text-ink shadow-2xl"
+          aria-hidden="true"
+        >
+          <span class="text-4xl leading-none font-black">QR</span>
+          <small class="mt-1 text-[11px] font-extrabold tracking-widest text-spice">SCAN MENU</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <app-item-detail-modal
+    [item]="activeDish()"
+    [currency]="store.settings().currency"
+    (closeModal)="activeDish.set(null)"
+    (confirmAdd)="onConfirmDetail($event)"
+  />
+</div>

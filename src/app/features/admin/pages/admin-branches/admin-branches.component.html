@@ -1,0 +1,277 @@
+<section>
+  <div class="mb-5">
+    <h1 class="text-2xl font-black text-ink">إدارة الفروع وأرقام الواتساب واللوكيشن</h1>
+    <p class="text-sm text-ink-muted">
+      أضف فروع مطعمك وخصّص رقم واتساب مستقل لكل فرع لاستقبال طلبات السلة تلقائياً.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.05fr_1fr]">
+    <form
+      class="flex flex-col gap-3.5 rounded-2xl border border-warm-border bg-white p-5"
+      (ngSubmit)="save()"
+    >
+      <h2 class="text-base font-black text-ink">
+        {{ editingId() ? 'تعديل بيانات الفرع' : 'إضافة فرع جديد' }}
+      </h2>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label for="br-name" class="mb-1 block text-xs font-extrabold text-ink">اسم الفرع *</label>
+          <input
+            id="br-name"
+            name="name"
+            type="text"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="name()"
+            (ngModelChange)="name.set($event)"
+            placeholder="مثال: فرع المعادي"
+            required
+          />
+        </div>
+        <div>
+          <label for="br-city" class="mb-1 block text-xs font-extrabold text-ink">المدينة / المنطقة</label>
+          <input
+            id="br-city"
+            name="city"
+            type="text"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="city()"
+            (ngModelChange)="city.set($event)"
+            placeholder="القاهرة"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label for="br-addr" class="mb-1 block text-xs font-extrabold text-ink">العنوان التفصيلي *</label>
+        <input
+          id="br-addr"
+          name="address"
+          type="text"
+          class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+          [ngModel]="address()"
+          (ngModelChange)="address.set($event)"
+          placeholder="الشارع، رقم العقار، المنطقة"
+          required
+        />
+      </div>
+
+      <div>
+        <label for="br-land" class="mb-1 block text-xs font-extrabold text-ink">علامة مميزة (اختياري)</label>
+        <input
+          id="br-land"
+          name="landmark"
+          type="text"
+          class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+          [ngModel]="landmark()"
+          (ngModelChange)="landmark.set($event)"
+          placeholder="بجوار محطة المترو / المول"
+        />
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label for="br-wa" class="mb-1 block text-xs font-extrabold text-ink">
+            رقم واتساب الفرع للطلبات *
+          </label>
+          <input
+            id="br-wa"
+            name="whatsapp"
+            type="text"
+            dir="ltr"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="whatsappNumber()"
+            (ngModelChange)="whatsappNumber.set($event)"
+            placeholder="010xxxxxxxx أو 2010xxxxxxxx"
+            required
+          />
+        </div>
+        <div>
+          <label for="br-phones" class="mb-1 block text-xs font-extrabold text-ink">
+            أرقام الموبايل (افصل بفاصلة)
+          </label>
+          <input
+            id="br-phones"
+            name="phones"
+            type="text"
+            dir="ltr"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="phonesText()"
+            (ngModelChange)="phonesText.set($event)"
+            placeholder="01001234567, 0222745610"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label for="br-maps" class="mb-1 block text-xs font-extrabold text-ink">
+          رابط اللوكيشن (Google Maps)
+        </label>
+        <input
+          id="br-maps"
+          name="maps"
+          type="url"
+          dir="ltr"
+          class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+          [ngModel]="mapsUrl()"
+          (ngModelChange)="mapsUrl.set($event)"
+          placeholder="https://maps.google.com/..."
+        />
+      </div>
+
+      <div>
+        <label for="br-hours" class="mb-1 block text-xs font-extrabold text-ink">مواعيد العمل</label>
+        <input
+          id="br-hours"
+          name="hours"
+          type="text"
+          class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+          [ngModel]="workingHours()"
+          (ngModelChange)="workingHours.set($event)"
+        />
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label for="br-fee" class="mb-1 block text-xs font-extrabold text-ink">
+            رسوم التوصيل ({{ store.settings().currency }})
+          </label>
+          <input
+            id="br-fee"
+            name="fee"
+            type="number"
+            min="0"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="deliveryFee()"
+            (ngModelChange)="deliveryFee.set(+$event)"
+          />
+        </div>
+        <div>
+          <label for="br-min" class="mb-1 block text-xs font-extrabold text-ink">
+            زمن التوصيل التقريبي (دقيقة)
+          </label>
+          <input
+            id="br-min"
+            name="mins"
+            type="number"
+            min="10"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="estimatedDeliveryMinutes()"
+            (ngModelChange)="estimatedDeliveryMinutes.set(+$event)"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-3.5 text-xs font-bold text-ink">
+        <label class="inline-flex cursor-pointer items-center gap-1.5">
+          <input type="checkbox" name="open" [ngModel]="isOpen()" (ngModelChange)="isOpen.set($event)" class="accent-spice" />
+          الفرع مفتوح
+        </label>
+        <label class="inline-flex cursor-pointer items-center gap-1.5">
+          <input type="checkbox" name="primary" [ngModel]="isPrimary()" (ngModelChange)="isPrimary.set($event)" class="accent-spice" />
+          فرع رئيسي
+        </label>
+        <label class="inline-flex cursor-pointer items-center gap-1.5">
+          <input type="checkbox" name="del" [ngModel]="hasDelivery()" (ngModelChange)="hasDelivery.set($event)" class="accent-spice" />
+          توصيل
+        </label>
+        <label class="inline-flex cursor-pointer items-center gap-1.5">
+          <input type="checkbox" name="pick" [ngModel]="hasPickup()" (ngModelChange)="hasPickup.set($event)" class="accent-spice" />
+          استلام
+        </label>
+        <label class="inline-flex cursor-pointer items-center gap-1.5">
+          <input type="checkbox" name="dine" [ngModel]="hasDineIn()" (ngModelChange)="hasDineIn.set($event)" class="accent-spice" />
+          صالة طعام
+        </label>
+      </div>
+
+      <div class="flex gap-2.5">
+        <button
+          type="submit"
+          class="flex-1 cursor-pointer rounded-xl bg-spice py-3 text-sm font-extrabold text-white transition hover:bg-spice-dark"
+        >
+          {{ editingId() ? 'حفظ تعديلات الفرع' : '+ إضافة الفرع' }}
+        </button>
+        @if (editingId()) {
+          <button
+            type="button"
+            class="cursor-pointer rounded-xl border border-warm-border bg-cream px-4 py-3 text-sm font-extrabold"
+            (click)="resetForm()"
+          >
+            إلغاء
+          </button>
+        }
+      </div>
+    </form>
+
+    <div class="rounded-2xl border border-warm-border bg-white p-5">
+      <h2 class="mb-4 text-base font-black text-ink">
+        الفروع المسجلة ({{ store.branches().length }})
+      </h2>
+
+      @if (store.branches().length === 0) {
+        <p class="rounded-2xl bg-cream p-8 text-center text-sm text-ink-muted">
+          لم تتم إضافة أي فروع بعد. أضف أول فرع مع رقم الواتساب الخاص به لاستقبال الطلبات.
+        </p>
+      } @else {
+        <div class="flex flex-col gap-3">
+          @for (branch of store.branches(); track branch.id) {
+            <div class="rounded-2xl border border-warm-border bg-cream p-4">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <strong class="text-sm font-black text-ink">{{ branch.name }}</strong>
+                  <span class="rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-ink-muted">
+                    {{ branch.city }}
+                  </span>
+                  @if (branch.isPrimary) {
+                    <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-extrabold text-amber-800">
+                      رئيسي
+                    </span>
+                  }
+                </div>
+                <button
+                  type="button"
+                  class="cursor-pointer rounded-full px-3 py-0.5 text-xs font-extrabold"
+                  [class]="branch.isOpen ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'"
+                  (click)="store.toggleBranchOpen(branch.id)"
+                >
+                  {{ branch.isOpen ? 'مفتوح' : 'مغلق' }}
+                </button>
+              </div>
+              <p class="mt-1.5 text-xs text-ink-muted">📍 {{ branch.address }}</p>
+              <p class="mt-1 text-xs text-ink-muted">
+                💬 واتساب: <strong dir="ltr" class="text-wa-dark">+{{ branch.whatsappNumber }}</strong>
+                • التوصيل: {{ branch.deliveryFee }} {{ store.settings().currency }}
+              </p>
+              <div class="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  class="cursor-pointer rounded-lg border border-warm-border bg-white px-3 py-1.5 text-xs font-extrabold text-spice"
+                  (click)="startEdit(branch)"
+                >
+                  تعديل
+                </button>
+                <a
+                  [href]="branch.mapsUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="rounded-lg border border-warm-border bg-white px-3 py-1.5 text-xs font-extrabold text-ink"
+                >
+                  الخريطة
+                </a>
+                <button
+                  type="button"
+                  class="cursor-pointer rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-extrabold text-red-600"
+                  (click)="deleteBranch(branch)"
+                >
+                  حذف
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>

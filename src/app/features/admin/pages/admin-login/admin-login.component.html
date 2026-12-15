@@ -1,0 +1,71 @@
+<section class="grid min-h-screen place-items-center bg-gradient-to-l from-ink to-[#2e1f16] p-4">
+  <div class="w-[min(26rem,100%)] rounded-3xl bg-white p-7 shadow-2xl">
+    <div class="mb-5 text-center">
+      <span
+        class="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-spice to-gold text-2xl font-black text-white"
+      >
+        {{ store.settings().name.slice(0, 1) || 'م' }}
+      </span>
+      <h1 class="text-xl font-black text-ink">لوحة تحكم الإدارة</h1>
+      <p class="mt-1 text-sm text-ink-muted">{{ store.settings().name }}</p>
+    </div>
+
+    <div class="mb-5 rounded-xl border border-[#eedbc2] bg-orange-50/70 px-3.5 py-2.5 text-center text-xs text-spice-dark">
+      بيانات الدخول الافتراضية: المستخدم
+      <code class="rounded bg-white px-1.5 py-0.5 font-black">admin</code> — كلمة المرور
+      <code class="rounded bg-white px-1.5 py-0.5 font-black">1234</code>
+    </div>
+
+    <form class="flex flex-col gap-3.5" (ngSubmit)="submit()">
+      <div>
+        <label for="admin-user" class="mb-1 block text-xs font-extrabold text-ink">اسم المستخدم</label>
+        <input
+          id="admin-user"
+          name="username"
+          type="text"
+          dir="ltr"
+          class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm focus:border-spice focus:outline-none"
+          [ngModel]="username()"
+          (ngModelChange)="username.set($event)"
+          required
+        />
+      </div>
+
+      <div>
+        <label for="admin-pass" class="mb-1 block text-xs font-extrabold text-ink">كلمة المرور</label>
+        <input
+          id="admin-pass"
+          name="password"
+          type="password"
+          dir="ltr"
+          class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm focus:border-spice focus:outline-none"
+          [ngModel]="password()"
+          (ngModelChange)="password.set($event)"
+          required
+        />
+      </div>
+
+      @if (error()) {
+        <p class="text-xs font-bold text-red-600">{{ error() }}</p>
+      }
+
+      <button
+        type="submit"
+        class="cursor-pointer rounded-xl bg-ink py-3 text-sm font-extrabold text-white transition hover:bg-ink/90"
+      >
+        تسجيل الدخول
+      </button>
+      <button
+        type="button"
+        class="cursor-pointer rounded-xl bg-spice py-3 text-sm font-extrabold text-white transition hover:bg-spice-dark"
+        (click)="quickEnter()"
+      >
+        ⚡ دخول سريع للتجربة
+      </button>
+    </form>
+
+    <a routerLink="/" class="mt-5 block text-center text-xs font-bold text-ink-muted hover:text-ink">
+      ← العودة إلى موقع المطعم
+    </a>
+  </div>
+</section>

@@ -1,0 +1,443 @@
+<section>
+  <div class="bg-gradient-to-l from-ink to-[#2b1e16] py-9 text-white">
+    <div class="mx-auto max-w-7xl px-4">
+      <span class="mb-1 inline-block text-xs font-extrabold text-gold">إتمام الطلب عبر الواتساب</span>
+      <h1 class="text-2xl font-black sm:text-4xl">سلة المشتريات وإرسال الطلب للفرع</h1>
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#d2c3b5]">
+        اختر الفرع المناسب، أدخل بياناتك، وعند الضغط على «حفظ وإرسال عبر واتساب» سيتم تسجيل الطلب في لوحة التحكم وإرساله لواتساب الفرع مرة واحدة فقط لمنع التكرار.
+      </p>
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-7xl px-4 pt-8 pb-16">
+    @if (submittedOrder(); as done) {
+      <div class="mx-auto max-w-2xl rounded-3xl border border-warm-border bg-white p-7 text-center shadow-sm sm:p-10">
+        <div class="mb-3 text-5xl">
+          {{ done.status === 'cancelled' ? '❌' : '✅' }}
+        </div>
+        <h2 class="text-2xl font-black text-ink">
+          {{ done.status === 'cancelled' ? 'تم إلغاء هذا الطلب' : 'تم حفظ وإرسال طلبك بنجاح!' }}
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+          رقم الطلب: <strong class="text-ink">{{ done.orderNumber }}</strong> — الفرع:
+          <strong class="text-ink">{{ done.branchName }}</strong> — واتساب الفرع:
+          <strong dir="ltr" class="text-wa-dark">+{{ done.branchWhatsapp }}</strong>
+        </p>
+
+        <!-- Live Order Status Synced with Admin Dashboard -->
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <span
+            class="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-extrabold"
+            [class]="
+              done.status === 'completed'
+                ? 'bg-green-100 text-green-800'
+                : done.status === 'cancelled'
+                  ? 'bg-red-100 text-red-800'
+                  : done.status === 'preparing'
+                    ? 'bg-amber-100 text-amber-800'
+                    : 'bg-sky-100 text-sky-800'
+            "
+          >
+            حالة الطلب الحالية: {{ statusLabels[done.status] }}
+          </span>
+
+          <span
+            class="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-3.5 py-1.5 text-xs font-bold text-stone-600"
+          >
+            🔒 تم الإرسال للواتساب ({{ done.whatsappSentAt | date: 'shortTime' }})
+          </span>
+        </div>
+
+        <!-- Locked One-Time Send Notice (Cannot re-send to WhatsApp) -->
+        <div
+          class="mt-6 rounded-2xl border border-green-200 bg-green-50 p-4 text-sm font-bold text-green-900"
+        >
+          🔒 تم إرسال الطلب إلى واتساب {{ done.branchName }} مرة واحدة ولا يمكن إعادة إرسال نفس الطلب مرة أخرى منعاً للتكرار.
+        </div>
+
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <button
+            type="button"
+            disabled
+            class="cursor-not-allowed rounded-xl bg-stone-200 px-5 py-3 text-sm font-extrabold text-stone-500"
+          >
+            ✓ تم الإرسال للواتساب (مغلق لمنع التكرار)
+          </button>
+
+          <button
+            type="button"
+            class="cursor-pointer rounded-xl bg-ink px-5 py-3 text-sm font-extrabold text-white transition hover:bg-spice"
+            (click)="copyOrderMessage(done.whatsappMessage)"
+          >
+            📋 نسخ تفاصيل الفاتورة
+          </button>
+
+          <a
+            routerLink="/menu"
+            class="rounded-xl border border-warm-border bg-cream px-5 py-3 text-sm font-extrabold text-ink"
+            (click)="startNewOrder()"
+          >
+            + إنشاء طلب جديد من المنيو
+          </a>
+        </div>
+
+        <details class="mt-6 text-right" open>
+          <summary class="cursor-pointer text-sm font-extrabold text-spice">
+            عرض تفاصيل الطلب المرسل
+          </summary>
+          <pre
+            class="mt-2.5 overflow-x-auto rounded-2xl bg-ink p-4 text-right font-sans text-xs leading-relaxed whitespace-pre-wrap text-[#f3eadf]"
+          >{{ done.whatsappMessage }}</pre>
+        </details>
+      </div>
+    } @else if (cart.isEmpty()) {
+      <div class="mx-auto max-w-xl rounded-3xl border border-warm-border bg-white p-10 text-center">
+        <div class="mb-3 text-5xl">🛒</div>
+        <h2 class="text-2xl font-black text-ink">سلتك فارغة حالياً</h2>
+        <p class="mt-2 mb-6 text-sm leading-relaxed text-ink-muted">
+          تصفح المنيو الكامل وأضف الأصناف اللذيذة التي تفضلها ثم عد لإتمام طلبك عبر الواتساب.
+        </p>
+        <a
+          routerLink="/menu"
+          class="inline-flex rounded-xl bg-spice px-6 py-3 text-sm font-extrabold text-white transition hover:bg-spice-dark"
+        >
+          تصفح المنيو الآن ←
+        </a>
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_1.1fr]">
+        <!-- Cart Items Column -->
+        <div class="rounded-3xl border border-warm-border bg-white p-5 shadow-xs">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-lg font-black text-ink">الأصناف المختارة ({{ cart.totalCount() }})</h2>
+            <button
+              type="button"
+              class="cursor-pointer text-xs font-bold text-red-600 hover:underline"
+              (click)="cart.clearCart()"
+            >
+              تفريغ السلة
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-4">
+            @for (item of cart.items(); track item.cartItemId) {
+              <div class="flex gap-3.5 border-b border-warm-tint pb-4">
+                <img
+                  [src]="item.imageUrl"
+                  [alt]="item.name"
+                  class="h-20 w-20 shrink-0 rounded-2xl object-cover"
+                  onerror="this.src='images/hero-feast.jpg'"
+                />
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 class="text-sm font-extrabold text-ink">{{ item.name }}</h3>
+                    <button
+                      type="button"
+                      class="cursor-pointer text-xs font-bold text-red-600"
+                      (click)="cart.removeItem(item.cartItemId)"
+                    >
+                      حذف
+                    </button>
+                  </div>
+                  @if (item.selectedVariant) {
+                    <span
+                      class="mt-1 inline-block rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-bold text-spice-dark"
+                    >
+                      {{ item.selectedVariant.name }}
+                    </span>
+                  }
+                  @if (item.selectedAddons.length > 0) {
+                    <p class="mt-1 text-xs text-ink-muted">
+                      ➕ إضافات:
+                      @for (addon of item.selectedAddons; track addon.id; let last = $last) {
+                        {{ addon.name }} (+{{ addon.price }}){{ last ? '' : '، ' }}
+                      }
+                    </p>
+                  }
+                  @if (item.notes) {
+                    <p class="mt-1 text-xs text-ink-muted">✏️ ملاحظة: {{ item.notes }}</p>
+                  }
+
+                  <div class="mt-3 flex items-center justify-between">
+                    <div
+                      class="inline-flex items-center gap-2.5 rounded-full border border-warm-border bg-cream px-2 py-0.5"
+                    >
+                      <button
+                        type="button"
+                        class="grid h-7 w-7 cursor-pointer place-items-center rounded-full bg-white font-black"
+                        (click)="cart.updateQuantity(item.cartItemId, -1)"
+                      >
+                        −
+                      </button>
+                      <span class="min-w-4 text-center text-sm font-extrabold">{{ item.quantity }}</span>
+                      <button
+                        type="button"
+                        class="grid h-7 w-7 cursor-pointer place-items-center rounded-full bg-white font-black"
+                        (click)="cart.updateQuantity(item.cartItemId, 1)"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <div class="text-left">
+                      <small class="block text-[11px] text-ink-muted">
+                        {{ item.unitPrice }} × {{ item.quantity }}
+                      </small>
+                      <strong class="text-sm font-black text-spice">
+                        {{ item.unitPrice * item.quantity }} {{ store.settings().currency }}
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+
+          <a routerLink="/menu" class="mt-4 inline-block text-sm font-extrabold text-spice hover:underline">
+            + إضافة أصناف أخرى من المنيو
+          </a>
+        </div>
+
+        <!-- Branch + Customer Form + Submit -->
+        <div class="flex flex-col gap-5">
+          <div class="rounded-3xl border border-warm-border bg-white p-5 shadow-xs">
+            <h2 class="mb-3.5 text-base font-black text-ink">
+              1. اختر الفرع (رقم واتساب خاص لكل فرع)
+            </h2>
+
+            @if (store.branches().length === 0) {
+              <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                <p class="font-bold">لم تتم إضافة فروع بعد!</p>
+                <p class="mt-1 text-xs">
+                  أضف فرعاً واحداً على الأقل مع رقم الواتساب الخاص به من لوحة التحكم حتى تتمكن من إرسال الطلبات.
+                </p>
+                <a
+                  routerLink="/admin/branches"
+                  class="mt-3 inline-flex rounded-xl bg-ink px-4 py-2 text-xs font-extrabold text-white"
+                >
+                  + إضافة فرع الآن
+                </a>
+              </div>
+            } @else {
+              <div class="flex flex-col gap-2.5">
+                @for (branch of store.branches(); track branch.id) {
+                  <button
+                    type="button"
+                    class="w-full cursor-pointer rounded-2xl border-2 p-3.5 text-right transition"
+                    [class]="
+                      selectedBranch()?.id === branch.id
+                        ? 'border-wa bg-green-50 shadow-sm'
+                        : 'border-warm-border bg-cream hover:border-spice/50'
+                    "
+                    (click)="selectBranch(branch.id)"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <strong class="text-sm font-black text-ink">{{ branch.name }}</strong>
+                      <span class="text-xs font-bold text-ink-muted">{{ branch.city }}</span>
+                    </div>
+                    <p class="my-1 text-xs text-ink-muted">{{ branch.address }}</p>
+                    <div class="flex flex-wrap justify-between gap-2 text-xs font-extrabold">
+                      <span class="text-wa-dark" dir="ltr">
+                        💬 +{{ whatsapp.normalizePhone(branch.whatsappNumber) }}
+                      </span>
+                      <span class="text-spice">
+                        التوصيل: {{ branch.deliveryFee }} {{ store.settings().currency }}
+                      </span>
+                    </div>
+                  </button>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="rounded-3xl border border-warm-border bg-white p-5 shadow-xs">
+            <h2 class="mb-3.5 text-base font-black text-ink">2. نوع الطلب وبيانات التواصل</h2>
+
+            <div class="mb-4 grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                class="cursor-pointer rounded-xl border-2 px-2 py-2.5 text-xs font-extrabold transition"
+                [class]="
+                  orderType() === 'delivery'
+                    ? 'border-ink bg-ink text-white'
+                    : 'border-warm-border bg-cream text-ink'
+                "
+                (click)="orderType.set('delivery')"
+              >
+                🛵 توصيل للمنزل
+              </button>
+              <button
+                type="button"
+                class="cursor-pointer rounded-xl border-2 px-2 py-2.5 text-xs font-extrabold transition"
+                [class]="
+                  orderType() === 'pickup'
+                    ? 'border-ink bg-ink text-white'
+                    : 'border-warm-border bg-cream text-ink'
+                "
+                (click)="orderType.set('pickup')"
+              >
+                🛍️ استلام من الفرع
+              </button>
+              <button
+                type="button"
+                class="cursor-pointer rounded-xl border-2 px-2 py-2.5 text-xs font-extrabold transition"
+                [class]="
+                  orderType() === 'dine-in'
+                    ? 'border-ink bg-ink text-white'
+                    : 'border-warm-border bg-cream text-ink'
+                "
+                (click)="orderType.set('dine-in')"
+              >
+                🪑 داخل المطعم
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div>
+                <label for="cust-name" class="mb-1 block text-xs font-extrabold text-ink">
+                  الاسم الكامل *
+                </label>
+                <input
+                  id="cust-name"
+                  type="text"
+                  class="w-full rounded-xl border border-warm-border bg-white px-3.5 py-2.5 text-sm focus:border-spice focus:outline-none"
+                  [ngModel]="customerName()"
+                  (ngModelChange)="customerName.set($event)"
+                  placeholder="مثال: أحمد محمد"
+                />
+              </div>
+
+              <div>
+                <label for="cust-phone" class="mb-1 block text-xs font-extrabold text-ink">
+                  رقم الموبايل *
+                </label>
+                <input
+                  id="cust-phone"
+                  type="tel"
+                  dir="ltr"
+                  class="w-full rounded-xl border border-warm-border bg-white px-3.5 py-2.5 text-sm focus:border-spice focus:outline-none"
+                  [ngModel]="customerPhone()"
+                  (ngModelChange)="customerPhone.set($event)"
+                  placeholder="010xxxxxxxx"
+                />
+              </div>
+
+              @if (orderType() === 'delivery') {
+                <div class="sm:col-span-2">
+                  <label for="cust-address" class="mb-1 block text-xs font-extrabold text-ink">
+                    عنوان التوصيل بالتفصيل *
+                  </label>
+                  <textarea
+                    id="cust-address"
+                    rows="2"
+                    class="w-full rounded-xl border border-warm-border bg-white px-3.5 py-2.5 text-sm focus:border-spice focus:outline-none"
+                    [ngModel]="customerAddress()"
+                    (ngModelChange)="customerAddress.set($event)"
+                    placeholder="المنطقة، اسم الشارع، رقم العمارة، الدور والشقة..."
+                  ></textarea>
+                </div>
+              }
+
+              @if (orderType() === 'dine-in') {
+                <div class="sm:col-span-2">
+                  <label for="cust-table" class="mb-1 block text-xs font-extrabold text-ink">
+                    رقم الطاولة *
+                  </label>
+                  <input
+                    id="cust-table"
+                    type="text"
+                    class="w-full rounded-xl border border-warm-border bg-white px-3.5 py-2.5 text-sm focus:border-spice focus:outline-none"
+                    [ngModel]="tableNumber()"
+                    (ngModelChange)="tableNumber.set($event)"
+                    placeholder="مثال: طاولة 5"
+                  />
+                </div>
+              }
+
+              <div class="sm:col-span-2">
+                <label for="cust-notes" class="mb-1 block text-xs font-extrabold text-ink">
+                  ملاحظات إضافية (اختياري)
+                </label>
+                <textarea
+                  id="cust-notes"
+                  rows="2"
+                  class="w-full rounded-xl border border-warm-border bg-white px-3.5 py-2.5 text-sm focus:border-spice focus:outline-none"
+                  [ngModel]="orderNotes()"
+                  (ngModelChange)="orderNotes.set($event)"
+                  placeholder="أي تعليمات إضافية للسائق أو المطبخ..."
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-warm-border bg-white p-5 shadow-xs">
+            <h2 class="mb-3.5 text-base font-black text-ink">3. ملخص الفاتورة والإرسال</h2>
+
+            <div class="mb-4 flex flex-col gap-2 text-sm text-[#4f443b]">
+              <div class="flex justify-between">
+                <span>المجموع الفرعي ({{ cart.totalCount() }} صنف)</span>
+                <strong class="text-ink">{{ cart.subtotal() }} {{ store.settings().currency }}</strong>
+              </div>
+              <div class="flex justify-between">
+                <span>رسوم التوصيل</span>
+                <strong class="text-ink">
+                  {{
+                    orderType() === 'delivery'
+                      ? deliveryFee() + ' ' + store.settings().currency
+                      : 'مجاني'
+                  }}
+                </strong>
+              </div>
+              <div
+                class="flex justify-between border-t border-dashed border-warm-border pt-3 text-lg font-black text-ink"
+              >
+                <span>الإجمالي النهائي</span>
+                <strong class="text-spice">{{ grandTotal() }} {{ store.settings().currency }}</strong>
+              </div>
+            </div>
+
+            @if (selectedBranch(); as branch) {
+              <div
+                class="mb-4 flex flex-wrap justify-between gap-2 rounded-2xl border border-green-200 bg-green-50 px-3.5 py-2.5 text-xs text-green-900"
+              >
+                <span>سيتم إرسال الطلب مرة واحدة لواتساب <strong>{{ branch.name }}</strong>:</span>
+                <strong dir="ltr">+{{ targetBranchWhatsapp() }}</strong>
+              </div>
+            }
+
+            @if (validationError()) {
+              <div
+                class="mb-3.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-bold text-red-700"
+                role="alert"
+              >
+                ⚠️ {{ validationError() }}
+              </div>
+            }
+
+            <button
+              type="button"
+              [disabled]="isSubmitting() || store.branches().length === 0"
+              class="w-full cursor-pointer rounded-2xl bg-wa px-4 py-3.5 text-sm font-black text-white shadow-lg shadow-wa/25 transition hover:bg-wa-dark disabled:cursor-not-allowed disabled:opacity-50"
+              (click)="submitOrderToWhatsapp()"
+            >
+              💾 حفظ وإرسال الطلب عبر واتساب {{ selectedBranch()?.name || '' }}
+            </button>
+
+            <button
+              type="button"
+              class="mt-2.5 w-full cursor-pointer py-2 text-xs font-bold text-ink-muted hover:text-ink"
+              (click)="showMessagePreview.set(!showMessagePreview())"
+            >
+              {{ showMessagePreview() ? 'إخفاء معاينة رسالة الواتساب' : 'معاينة رسالة الواتساب قبل الإرسال' }}
+            </button>
+
+            @if (showMessagePreview() && livePreviewMessage()) {
+              <pre
+                class="mt-2 overflow-x-auto rounded-2xl bg-ink p-4 text-right font-sans text-xs leading-relaxed whitespace-pre-wrap text-[#f3eadf]"
+              >{{ livePreviewMessage() }}</pre>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</section>

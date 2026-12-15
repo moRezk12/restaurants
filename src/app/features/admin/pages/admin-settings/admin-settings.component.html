@@ -1,0 +1,239 @@
+<section>
+  <div class="mb-5">
+    <h1 class="text-2xl font-black text-ink">إعدادات المطعم والسوشيال ميديا</h1>
+    <p class="text-sm text-ink-muted">
+      تحكم في هوية المطعم، الصور الرئيسية، أرقام التواصل، وروابط السوشيال ميديا.
+    </p>
+  </div>
+
+  <form class="flex flex-col gap-5" (ngSubmit)="saveSettings()">
+    <div class="rounded-2xl border border-warm-border bg-white p-5">
+      <h2 class="mb-4 text-base font-black text-ink">هوية المطعم والبيانات الأساسية</h2>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div>
+          <label for="s-name" class="mb-1 block text-xs font-extrabold text-ink">اسم المطعم (بالعربية)</label>
+          <input
+            id="s-name"
+            name="name"
+            type="text"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="draft().name"
+            (ngModelChange)="updateField('name', $event)"
+          />
+        </div>
+        <div>
+          <label for="s-en" class="mb-1 block text-xs font-extrabold text-ink">الاسم بالإنجليزية</label>
+          <input
+            id="s-en"
+            name="englishName"
+            type="text"
+            dir="ltr"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="draft().englishName"
+            (ngModelChange)="updateField('englishName', $event)"
+          />
+        </div>
+        <div class="md:col-span-2">
+          <label for="s-tag" class="mb-1 block text-xs font-extrabold text-ink">الشعار الترويجي (Tagline)</label>
+          <input
+            id="s-tag"
+            name="tagline"
+            type="text"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="draft().tagline"
+            (ngModelChange)="updateField('tagline', $event)"
+          />
+        </div>
+        <div class="md:col-span-2">
+          <label for="s-desc" class="mb-1 block text-xs font-extrabold text-ink">وصف المطعم</label>
+          <textarea
+            id="s-desc"
+            name="description"
+            rows="2"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="draft().description"
+            (ngModelChange)="updateField('description', $event)"
+          ></textarea>
+        </div>
+        <div class="md:col-span-2">
+          <label for="s-banner" class="mb-1 block text-xs font-extrabold text-ink">
+            شريط الإعلانات والعروض أعلى الموقع
+          </label>
+          <input
+            id="s-banner"
+            name="announcementBanner"
+            type="text"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="draft().announcementBanner"
+            (ngModelChange)="updateField('announcementBanner', $event)"
+          />
+        </div>
+        <div>
+          <label for="s-hotline" class="mb-1 block text-xs font-extrabold text-ink">الخط الساخن</label>
+          <input
+            id="s-hotline"
+            name="hotline"
+            type="text"
+            dir="ltr"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="draft().hotline"
+            (ngModelChange)="updateField('hotline', $event)"
+          />
+        </div>
+        <div>
+          <label for="s-wa" class="mb-1 block text-xs font-extrabold text-ink">رقم الواتساب الافتراضي</label>
+          <input
+            id="s-wa"
+            name="defaultWhatsappNumber"
+            type="text"
+            dir="ltr"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="draft().defaultWhatsappNumber"
+            (ngModelChange)="updateField('defaultWhatsappNumber', $event)"
+          />
+        </div>
+        <div>
+          <label for="s-curr" class="mb-1 block text-xs font-extrabold text-ink">العملة</label>
+          <input
+            id="s-curr"
+            name="currency"
+            type="text"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="draft().currency"
+            (ngModelChange)="updateField('currency', $event)"
+          />
+        </div>
+        <div>
+          <label for="s-hours" class="mb-1 block text-xs font-extrabold text-ink">ملخص مواعيد العمل</label>
+          <input
+            id="s-hours"
+            name="workingHoursSummary"
+            type="text"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="draft().workingHoursSummary"
+            (ngModelChange)="updateField('workingHoursSummary', $event)"
+          />
+        </div>
+        <div>
+          <label for="s-email" class="mb-1 block text-xs font-extrabold text-ink">البريد الإلكتروني</label>
+          <input
+            id="s-email"
+            name="email"
+            type="email"
+            dir="ltr"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="draft().email"
+            (ngModelChange)="updateField('email', $event)"
+          />
+        </div>
+        <div>
+          <label for="s-qrbase" class="mb-1 block text-xs font-extrabold text-ink">
+            دومين QR Code المخصص (اختياري)
+          </label>
+          <input
+            id="s-qrbase"
+            name="qrBaseUrl"
+            type="url"
+            dir="ltr"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="draft().qrBaseUrl"
+            (ngModelChange)="updateField('qrBaseUrl', $event)"
+            placeholder="https://your-restaurant.com"
+          />
+        </div>
+      </div>
+
+      <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <app-image-uploader
+          label="شعار المطعم (Logo)"
+          [value]="draft().logoUrl"
+          [showPresets]="false"
+          (valueChange)="updateField('logoUrl', $event)"
+        />
+        <app-image-uploader
+          label="صورة الغلاف الرئيسية (Hero)"
+          [value]="draft().heroImageUrl"
+          (valueChange)="updateField('heroImageUrl', $event)"
+        />
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-warm-border bg-white p-5">
+      <h2 class="text-base font-black text-ink">حسابات السوشيال ميديا</h2>
+      <p class="mt-0.5 mb-4 text-xs text-ink-muted">
+        فعّل الحسابات وأدخل روابطها لتظهر أيقوناتها تلقائياً في الموقع والفوتر.
+      </p>
+      <div class="flex flex-col gap-2.5">
+        @for (link of draft().socialLinks; track link.id) {
+          <div
+            class="grid grid-cols-1 items-center gap-2 rounded-xl border border-warm-border bg-cream px-3.5 py-2.5 sm:grid-cols-[11rem_1fr]"
+          >
+            <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-bold text-ink">
+              <input
+                type="checkbox"
+                class="accent-spice"
+                [name]="'en_' + link.id"
+                [ngModel]="link.enabled"
+                (ngModelChange)="updateSocial(link.id, { enabled: $event })"
+              />
+              <span>{{ link.label }}</span>
+            </label>
+            <input
+              type="url"
+              dir="ltr"
+              class="w-full rounded-lg border border-warm-border bg-white px-3 py-2 text-xs"
+              [name]="'url_' + link.id"
+              [ngModel]="link.url"
+              (ngModelChange)="updateSocial(link.id, { url: $event })"
+              placeholder="https://..."
+            />
+          </div>
+        }
+      </div>
+    </div>
+
+    <div>
+      <button
+        type="submit"
+        class="cursor-pointer rounded-xl bg-spice px-7 py-3 text-sm font-extrabold text-white transition hover:bg-spice-dark"
+      >
+        💾 حفظ جميع الإعدادات
+      </button>
+    </div>
+  </form>
+
+  <div class="mt-5 rounded-2xl border border-warm-border bg-white p-5">
+    <h2 class="mb-4 text-base font-black text-ink">بيانات دخول لوحة التحكم</h2>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div>
+        <label for="adm-u" class="mb-1 block text-xs font-extrabold text-ink">اسم المستخدم</label>
+        <input
+          id="adm-u"
+          type="text"
+          dir="ltr"
+          class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+          [ngModel]="adminUsername()"
+          (ngModelChange)="adminUsername.set($event)"
+        />
+      </div>
+      <div>
+        <label for="adm-p" class="mb-1 block text-xs font-extrabold text-ink">كلمة المرور</label>
+        <input
+          id="adm-p"
+          type="text"
+          dir="ltr"
+          class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+          [ngModel]="adminPassword()"
+          (ngModelChange)="adminPassword.set($event)"
+        />
+      </div>
+    </div>
+    <button
+      type="button"
+      class="mt-4 cursor-pointer rounded-xl bg-ink px-6 py-2.5 text-sm font-extrabold text-white"
+      (click)="saveCredentials()"
+    >
+      تحديث كلمة المرور
+    </button>
+  </div>
+</section>

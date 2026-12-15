@@ -1,0 +1,178 @@
+<section>
+  <div class="mb-5">
+    <h1 class="text-2xl font-black text-ink">إدارة أقسام المنيو</h1>
+    <p class="text-sm text-ink-muted">
+      أضف أو عدّل أو رتّب الأقسام التي تظهر للعملاء في شريط الأقسام المثبّت بالمنيو.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-[0.95fr_1.2fr]">
+    <form
+      class="flex flex-col gap-3.5 rounded-2xl border border-warm-border bg-white p-5"
+      (ngSubmit)="save()"
+    >
+      <h2 class="text-base font-black text-ink">
+        {{ editingId() ? 'تعديل القسم' : 'إضافة قسم جديد' }}
+      </h2>
+
+      <div>
+        <label for="cat-name" class="mb-1 block text-xs font-extrabold text-ink">اسم القسم *</label>
+        <input
+          id="cat-name"
+          name="name"
+          type="text"
+          class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm focus:border-spice focus:outline-none"
+          [ngModel]="name()"
+          (ngModelChange)="name.set($event)"
+          placeholder="مثال: المشويات، البيتزا، الحلويات"
+          required
+        />
+      </div>
+
+      <div>
+        <label for="cat-desc" class="mb-1 block text-xs font-extrabold text-ink">وصف مختصر</label>
+        <textarea
+          id="cat-desc"
+          name="description"
+          rows="2"
+          class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+          [ngModel]="description()"
+          (ngModelChange)="description.set($event)"
+          placeholder="وصف شهي يظهر تحت اسم القسم..."
+        ></textarea>
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-xs font-extrabold text-ink">أيقونة القسم</label>
+        <div class="flex flex-wrap gap-1.5">
+          @for (emoji of iconChoices; track emoji) {
+            <button
+              type="button"
+              class="grid h-9 w-9 cursor-pointer place-items-center rounded-xl border-2 text-lg transition"
+              [class]="
+                icon() === emoji
+                  ? 'border-spice bg-orange-50'
+                  : 'border-warm-border bg-cream'
+              "
+              (click)="icon.set(emoji)"
+            >
+              {{ emoji }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="grid grid-cols-[7.5rem_1fr] items-end gap-3">
+        <div>
+          <label for="cat-order" class="mb-1 block text-xs font-extrabold text-ink">ترتيب العرض</label>
+          <input
+            id="cat-order"
+            name="sortOrder"
+            type="number"
+            min="1"
+            class="w-full rounded-xl border border-warm-border px-3 py-2 text-sm"
+            [ngModel]="sortOrder()"
+            (ngModelChange)="sortOrder.set(+$event)"
+          />
+        </div>
+        <label class="flex cursor-pointer items-center gap-2 pb-2 text-xs font-bold text-ink">
+          <input
+            type="checkbox"
+            name="active"
+            class="accent-spice"
+            [ngModel]="active()"
+            (ngModelChange)="active.set($event)"
+          />
+          <span>القسم نشط وظاهر للعملاء</span>
+        </label>
+      </div>
+
+      <app-image-uploader
+        label="صورة غلاف القسم"
+        [value]="imageUrl()"
+        (valueChange)="imageUrl.set($event)"
+      />
+
+      <div class="mt-2 flex gap-2.5">
+        <button
+          type="submit"
+          class="flex-1 cursor-pointer rounded-xl bg-spice py-3 text-sm font-extrabold text-white transition hover:bg-spice-dark"
+        >
+          {{ editingId() ? 'حفظ التعديلات' : '+ إضافة القسم' }}
+        </button>
+        @if (editingId()) {
+          <button
+            type="button"
+            class="cursor-pointer rounded-xl border border-warm-border bg-cream px-4 py-3 text-sm font-extrabold text-ink"
+            (click)="startCreate()"
+          >
+            إلغاء
+          </button>
+        }
+      </div>
+    </form>
+
+    <div class="rounded-2xl border border-warm-border bg-white p-5">
+      <h2 class="mb-4 text-base font-black text-ink">
+        الأقسام الحالية ({{ store.categories().length }})
+      </h2>
+
+      @if (store.categories().length === 0) {
+        <p class="rounded-2xl bg-cream p-8 text-center text-sm text-ink-muted">
+          لم تتم إضافة أي أقسام بعد. أضف أول قسم من النموذج المجاور وسيظهر فوراً في المنيو.
+        </p>
+      } @else {
+        <div class="flex flex-col gap-3">
+          @for (cat of store.categories(); track cat.id) {
+            <div
+              class="flex flex-wrap items-center gap-3 rounded-2xl border border-warm-border bg-cream p-3.5"
+              [class.opacity-60]="!cat.active"
+            >
+              <img
+                [src]="cat.imageUrl || 'images/hero-feast.jpg'"
+                [alt]="cat.name"
+                class="h-16 w-16 shrink-0 rounded-xl object-cover"
+                onerror="this.src='images/hero-feast.jpg'"
+              />
+              <div class="min-w-44 flex-1">
+                <div class="flex items-center gap-2">
+                  <strong class="text-sm font-black text-ink">{{ cat.icon }} {{ cat.name }}</strong>
+                  <span class="rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-ink-muted">
+                    ترتيب #{{ cat.sortOrder }}
+                  </span>
+                </div>
+                <p class="my-0.5 text-xs text-ink-muted">{{ cat.description }}</p>
+                <small class="text-xs font-bold text-spice">
+                  {{ store.getItemCountInCategory(cat.id) }} صنف داخل القسم
+                </small>
+              </div>
+              <div class="flex gap-1.5">
+                <button
+                  type="button"
+                  class="cursor-pointer rounded-lg border border-warm-border bg-white px-2.5 py-1.5 text-xs font-extrabold"
+                  (click)="toggleActive(cat)"
+                >
+                  {{ cat.active ? 'إخفاء' : 'تفعيل' }}
+                </button>
+                <button
+                  type="button"
+                  class="cursor-pointer rounded-lg border border-warm-border bg-white px-2.5 py-1.5 text-xs font-extrabold text-spice"
+                  (click)="startEdit(cat)"
+                >
+                  تعديل
+                </button>
+                <button
+                  type="button"
+                  class="cursor-pointer rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-xs font-extrabold text-red-600"
+                  (click)="deleteCategory(cat)"
+                >
+                  حذف
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>

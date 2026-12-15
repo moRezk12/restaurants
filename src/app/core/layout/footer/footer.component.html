@@ -1,0 +1,144 @@
+<footer class="no-print mt-16 border-t-4 border-spice bg-ink text-[#e8ded2]">
+  <div class="mx-auto max-w-7xl px-4 pt-14 pb-7">
+    <div class="grid grid-cols-1 gap-9 md:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_1.3fr_1fr]">
+      <div>
+        <div class="mb-4 flex items-center gap-3">
+          @if (store.settings().logoUrl) {
+            <img
+              [src]="store.settings().logoUrl"
+              [alt]="store.settings().name"
+              class="h-12 w-12 shrink-0 rounded-xl object-cover"
+            />
+          } @else {
+            <span
+              class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-spice to-gold text-xl font-black text-white"
+            >
+              {{ store.settings().name.slice(0, 1) || 'م' }}
+            </span>
+          }
+          <div>
+            <h3 class="text-lg font-black text-white">{{ store.settings().name }}</h3>
+            @if (store.settings().englishName) {
+              <p class="text-[11px] font-bold tracking-widest text-gold">
+                {{ store.settings().englishName }}
+              </p>
+            }
+          </div>
+        </div>
+
+        @if (store.settings().description) {
+          <p class="mb-5 text-sm leading-relaxed text-[#b7aba0]">
+            {{ store.settings().description }}
+          </p>
+        }
+
+        @if (store.enabledSocialLinks().length > 0) {
+          <div>
+            <span class="mb-2.5 block text-xs font-bold text-[#f3e8db]">تابعنا على السوشيال ميديا</span>
+            <app-social-icons [links]="store.enabledSocialLinks()" variant="dark" size="md" />
+          </div>
+        }
+      </div>
+
+      <div>
+        <h4 class="mb-4 text-base font-extrabold text-white">روابط سريعة</h4>
+        <ul class="flex flex-col gap-2.5 text-sm">
+          <li><a routerLink="/" class="text-[#c2b6aa] transition hover:text-gold">الصفحة الرئيسية</a></li>
+          <li><a routerLink="/menu" class="text-[#c2b6aa] transition hover:text-gold">المنيو والأصناف</a></li>
+          <li><a routerLink="/branches" class="text-[#c2b6aa] transition hover:text-gold">فروعنا واللوكيشن</a></li>
+          <li><a routerLink="/qr" class="text-[#c2b6aa] transition hover:text-gold">رمز QR للمنيو</a></li>
+          <li><a routerLink="/cart" class="text-[#c2b6aa] transition hover:text-gold">سلة المشتريات</a></li>
+          <li><a routerLink="/admin" class="text-[#c2b6aa] transition hover:text-gold">لوحة تحكم الإدارة</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="mb-4 text-base font-extrabold text-white">فروعنا وأرقام الواتساب</h4>
+        @if (store.branches().length === 0) {
+          <p class="rounded-xl border border-white/10 bg-white/5 p-3.5 text-xs text-[#b7aba0]">
+            لم تتم إضافة فروع بعد. يمكنك إضافة فروعك وأرقام الواتساب من
+            <a routerLink="/admin/branches" class="font-bold text-gold underline">لوحة التحكم</a>.
+          </p>
+        } @else {
+          <div class="flex flex-col gap-3">
+            @for (branch of store.branches(); track branch.id) {
+              <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+                <div class="flex items-center justify-between gap-2 text-sm text-white">
+                  <strong>{{ branch.name }}</strong>
+                  <span class="rounded-full bg-gold/20 px-2 py-0.5 text-[11px] font-bold text-[#f3c46b]">
+                    {{ branch.city }}
+                  </span>
+                </div>
+                <p class="mt-1 mb-2 text-xs text-[#a99c90]">{{ branch.address }}</p>
+                <div class="flex flex-wrap gap-3 text-xs">
+                  @if (branch.phones[0]) {
+                    <a [href]="'tel:' + branch.phones[0]" dir="ltr" class="text-[#e9dfd3] hover:text-gold">
+                      📞 {{ branch.phones[0] }}
+                    </a>
+                  }
+                  <a
+                    [href]="whatsapp.buildChatUrl(branch.whatsappNumber)"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="font-bold text-green-400 hover:text-green-300"
+                  >
+                    💬 واتساب الفرع
+                  </a>
+                  <a
+                    [href]="branch.mapsUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-[#e9dfd3] hover:text-gold"
+                  >
+                    📍 اللوكيشن
+                  </a>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div>
+        <h4 class="mb-4 text-base font-extrabold text-white">تواصل مباشر</h4>
+        <div class="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm">
+          @if (store.settings().hotline) {
+            <div>
+              <span class="block text-xs text-[#b7aba0]">الخط الساخن:</span>
+              <a [href]="'tel:' + store.settings().hotline" dir="ltr" class="text-xl font-black text-gold">
+                {{ store.settings().hotline }}
+              </a>
+            </div>
+          }
+          @if (store.settings().workingHoursSummary) {
+            <div>
+              <span class="block text-xs text-[#b7aba0]">مواعيد العمل:</span>
+              <strong class="text-white">{{ store.settings().workingHoursSummary }}</strong>
+            </div>
+          }
+          @if (store.settings().email) {
+            <div>
+              <span class="block text-xs text-[#b7aba0]">البريد:</span>
+              <a [href]="'mailto:' + store.settings().email" dir="ltr" class="text-white">
+                {{ store.settings().email }}
+              </a>
+            </div>
+          }
+          <a
+            routerLink="/qr"
+            class="mt-1 block rounded-xl bg-spice px-3.5 py-2.5 text-center text-xs font-extrabold text-white transition hover:bg-spice-dark"
+          >
+            📱 عرض وتحميل QR Code المنيو
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 text-xs text-[#9e9185]"
+    >
+      <p>© {{ currentYear }} {{ store.settings().name }} — جميع الحقوق محفوظة.</p>
+      <p>اطلب مباشرة ويصلك طلبك لواتساب الفرع المختار.</p>
+    </div>
+  </div>
+</footer>

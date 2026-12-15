@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+
+.tabs-scroller {
+  scrollbar-width: thin;
+  scrollbar-color: #c85a17 #ede4d8;
+}
+
+.tabs-scroller::-webkit-scrollbar {
+  height: 5px;
+}
+
+.tabs-scroller::-webkit-scrollbar-track {
+  background: #ede4d8;
+  border-radius: 9999px;
+}
+
+.tabs-scroller::-webkit-scrollbar-thumb {
+  background: #c85a17;
+  border-radius: 9999px;
+}

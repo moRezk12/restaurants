@@ -1,0 +1,26 @@
+<div
+  class="mx-auto w-full max-w-sm overflow-hidden rounded-3xl border-2 border-[#e6dacb] bg-white text-center shadow-xl"
+>
+  <div class="border-b-4 border-spice bg-gradient-to-l from-ink to-[#2e1f16] px-4 py-5 text-white">
+    <h3 class="text-lg font-black">{{ title() }}</h3>
+    @if (subtitle()) {
+      <p class="mt-1 text-sm font-bold text-[#f3c46b]">{{ subtitle() }}</p>
+    }
+  </div>
+
+  <div
+    class="mx-auto mt-5 mb-3.5 grid h-62 w-62 place-items-center rounded-2xl border border-warm-border p-2"
+    [style.background]="backgroundColor()"
+  >
+    @if (matrix()) {
+      <div class="qr-svg h-full w-full" [innerHTML]="svgMarkup()"></div>
+    } @else {
+      <p class="text-xs font-bold text-red-600">تعذر توليد رمز QR للرابط المدخل</p>
+    }
+  </div>
+
+  <p class="px-5 text-sm font-extrabold text-ink">{{ caption() }}</p>
+  <p class="mx-4 mt-2 mb-5 break-all rounded-xl bg-cream px-3 py-1.5 text-[11px] text-ink-muted" dir="ltr">
+    {{ value() }}
+  </p>
+</div>

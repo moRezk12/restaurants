@@ -1,0 +1,378 @@
+<section>
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-black text-ink">إدارة المنيو والأصناف</h1>
+      <p class="text-sm text-ink-muted">
+        أضف أصنافاً جديدة، ارفع الصور، عدّل الأسعار والإضافات، أو أوقف صنفاً مؤقتاً.
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button
+        type="button"
+        class="cursor-pointer rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+        [disabled]="store.menuItems().length === 0"
+        (click)="exportMenuExcel()"
+      >
+        📊 تصدير المنيو Excel (.xlsx)
+      </button>
+      <button
+        type="button"
+        class="cursor-pointer rounded-xl bg-spice px-5 py-2.5 text-sm font-extrabold text-white transition hover:bg-spice-dark"
+        (click)="openNewForm()"
+      >
+        + إضافة صنف جديد
+      </button>
+    </div>
+  </div>
+
+  @if (store.categories().length === 0) {
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+      <span>⚠️ يرجى إضافة قسم واحد على الأقل أولاً (مثل: المشويات، البرجر، المشروبات) قبل إضافة الأصناف.</span>
+      <a
+        routerLink="/admin/categories"
+        class="rounded-xl bg-ink px-4 py-2 text-xs font-extrabold text-white"
+      >
+        + إضافة الأقسام الآن
+      </a>
+    </div>
+  }
+
+  @if (showForm()) {
+    <form class="mb-5 rounded-2xl border border-warm-border bg-white p-5" (ngSubmit)="save()">
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-lg font-black text-ink">
+          {{ editingId() ? 'تعديل الصنف' : 'إضافة صنف جديد للمنيو' }}
+        </h2>
+        <button
+          type="button"
+          class="grid h-8.5 w-8.5 cursor-pointer place-items-center rounded-full border border-warm-border bg-cream font-bold"
+          (click)="closeForm()"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div>
+          <label for="m-name" class="mb-1 block text-xs font-extrabold text-ink">اسم الصنف *</label>
+          <input
+            id="m-name"
+            name="name"
+            type="text"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm focus:border-spice focus:outline-none"
+            [ngModel]="name()"
+            (ngModelChange)="name.set($event)"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="m-cat" class="mb-1 block text-xs font-extrabold text-ink">القسم *</label>
+          <select
+            id="m-cat"
+            name="cat"
+            class="w-full rounded-xl border border-warm-border bg-white px-3.5 py-2.5 text-sm focus:border-spice focus:outline-none"
+            [ngModel]="categoryId()"
+            (ngModelChange)="categoryId.set($event)"
+            required
+          >
+            @for (cat of store.categories(); track cat.id) {
+              <option [value]="cat.id">{{ cat.icon }} {{ cat.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label for="m-price" class="mb-1 block text-xs font-extrabold text-ink">
+            السعر ({{ store.settings().currency }}) *
+          </label>
+          <input
+            id="m-price"
+            name="price"
+            type="number"
+            min="0"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="price()"
+            (ngModelChange)="price.set(+$event)"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="m-orig" class="mb-1 block text-xs font-extrabold text-ink">
+            السعر قبل الخصم (اختياري)
+          </label>
+          <input
+            id="m-orig"
+            name="orig"
+            type="number"
+            min="0"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="originalPrice()"
+            (ngModelChange)="originalPrice.set($event ? +$event : null)"
+          />
+        </div>
+
+        <div>
+          <label for="m-prep" class="mb-1 block text-xs font-extrabold text-ink">
+            وقت التحضير (دقيقة)
+          </label>
+          <input
+            id="m-prep"
+            name="prep"
+            type="number"
+            min="1"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="prepTimeMinutes()"
+            (ngModelChange)="prepTimeMinutes.set($event ? +$event : null)"
+          />
+        </div>
+
+        <div>
+          <label for="m-cal" class="mb-1 block text-xs font-extrabold text-ink">
+            السعرات الحرارية (اختياري)
+          </label>
+          <input
+            id="m-cal"
+            name="cal"
+            type="number"
+            min="0"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="calories()"
+            (ngModelChange)="calories.set($event ? +$event : null)"
+          />
+        </div>
+
+        <div class="md:col-span-2">
+          <label for="m-desc" class="mb-1 block text-xs font-extrabold text-ink">وصف الصنف</label>
+          <textarea
+            id="m-desc"
+            name="desc"
+            rows="2"
+            class="w-full rounded-xl border border-warm-border px-3.5 py-2.5 text-sm"
+            [ngModel]="description()"
+            (ngModelChange)="description.set($event)"
+          ></textarea>
+        </div>
+
+        <div class="md:col-span-2">
+          <app-image-uploader
+            label="صورة الصنف (رفع من جهازك أو رابط)"
+            [value]="imageUrl()"
+            (valueChange)="imageUrl.set($event)"
+          />
+        </div>
+      </div>
+
+      <div class="my-4 flex flex-wrap gap-4 text-sm font-bold text-ink">
+        <label class="inline-flex cursor-pointer items-center gap-1.5">
+          <input type="checkbox" name="avail" [ngModel]="available()" (ngModelChange)="available.set($event)" class="accent-spice" />
+          متاح للطلب
+        </label>
+        <label class="inline-flex cursor-pointer items-center gap-1.5">
+          <input type="checkbox" name="feat" [ngModel]="featured()" (ngModelChange)="featured.set($event)" class="accent-spice" />
+          ★ الأكثر طلباً
+        </label>
+        <label class="inline-flex cursor-pointer items-center gap-1.5">
+          <input type="checkbox" name="new" [ngModel]="isNew()" (ngModelChange)="isNew.set($event)" class="accent-spice" />
+          جديد
+        </label>
+        <label class="inline-flex cursor-pointer items-center gap-1.5">
+          <input type="checkbox" name="spicy" [ngModel]="isSpicy()" (ngModelChange)="isSpicy.set($event)" class="accent-spice" />
+          🌶️ حار
+        </label>
+        <label class="inline-flex cursor-pointer items-center gap-1.5">
+          <input type="checkbox" name="veg" [ngModel]="isVegetarian()" (ngModelChange)="isVegetarian.set($event)" class="accent-spice" />
+          🌿 نباتي
+        </label>
+      </div>
+
+      <div class="mb-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="rounded-2xl border border-warm-border bg-cream p-3.5">
+          <h3 class="mb-2 text-xs font-extrabold text-ink">الأحجام / الخيارات (اختياري)</h3>
+          <div class="flex gap-1.5">
+            <input
+              type="text"
+              name="vn"
+              class="min-w-0 flex-1 rounded-xl border border-warm-border bg-white px-2.5 py-2 text-xs"
+              [ngModel]="newVariantName()"
+              (ngModelChange)="newVariantName.set($event)"
+              placeholder="مثال: كبير / عائلي"
+            />
+            <input
+              type="number"
+              name="vd"
+              class="w-20 rounded-xl border border-warm-border bg-white px-2.5 py-2 text-xs"
+              [ngModel]="newVariantDelta()"
+              (ngModelChange)="newVariantDelta.set(+$event)"
+              placeholder="+ السعر"
+            />
+            <button
+              type="button"
+              class="cursor-pointer rounded-xl bg-ink px-3 py-2 text-xs font-extrabold text-white"
+              (click)="addVariant()"
+            >
+              + إضافة
+            </button>
+          </div>
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            @for (v of variants(); track v.id) {
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full border border-warm-border bg-white px-2.5 py-1 text-xs font-bold"
+              >
+                {{ v.name }} (+{{ v.priceDelta }})
+                <button type="button" class="cursor-pointer text-red-600" (click)="removeVariant(v.id)">
+                  ✕
+                </button>
+              </span>
+            }
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-warm-border bg-cream p-3.5">
+          <h3 class="mb-2 text-xs font-extrabold text-ink">الإضافات الاختيارية</h3>
+          <div class="flex gap-1.5">
+            <input
+              type="text"
+              name="an"
+              class="min-w-0 flex-1 rounded-xl border border-warm-border bg-white px-2.5 py-2 text-xs"
+              [ngModel]="newAddonName()"
+              (ngModelChange)="newAddonName.set($event)"
+              placeholder="مثال: جبنة شيدر / صوص"
+            />
+            <input
+              type="number"
+              name="ap"
+              class="w-20 rounded-xl border border-warm-border bg-white px-2.5 py-2 text-xs"
+              [ngModel]="newAddonPrice()"
+              (ngModelChange)="newAddonPrice.set(+$event)"
+              placeholder="السعر"
+            />
+            <button
+              type="button"
+              class="cursor-pointer rounded-xl bg-ink px-3 py-2 text-xs font-extrabold text-white"
+              (click)="addAddon()"
+            >
+              + إضافة
+            </button>
+          </div>
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            @for (a of addons(); track a.id) {
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full border border-warm-border bg-white px-2.5 py-1 text-xs font-bold"
+              >
+                {{ a.name }} (+{{ a.price }})
+                <button type="button" class="cursor-pointer text-red-600" (click)="removeAddon(a.id)">
+                  ✕
+                </button>
+              </span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2.5">
+        <button
+          type="submit"
+          class="cursor-pointer rounded-xl bg-spice px-6 py-2.5 text-sm font-extrabold text-white transition hover:bg-spice-dark"
+        >
+          {{ editingId() ? 'حفظ التعديلات' : 'حفظ وإضافة للمنيو' }}
+        </button>
+        <button
+          type="button"
+          class="cursor-pointer rounded-xl border border-warm-border bg-cream px-5 py-2.5 text-sm font-extrabold text-ink"
+          (click)="closeForm()"
+        >
+          إلغاء
+        </button>
+      </div>
+    </form>
+  }
+
+  <div class="rounded-2xl border border-warm-border bg-white p-5">
+    <div class="mb-5 flex flex-wrap gap-3">
+      <input
+        type="search"
+        class="flex-1 basis-60 rounded-xl border border-warm-border px-3.5 py-2.5 text-sm focus:border-spice focus:outline-none"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        placeholder="🔍 ابحث عن صنف بالاسم..."
+      />
+      <select
+        class="rounded-xl border border-warm-border bg-white px-3.5 py-2.5 text-sm font-bold"
+        [ngModel]="filterCategoryId()"
+        (ngModelChange)="filterCategoryId.set($event)"
+      >
+        <option value="all">جميع الأقسام ({{ store.menuItems().length }})</option>
+        @for (cat of store.categories(); track cat.id) {
+          <option [value]="cat.id">{{ cat.icon }} {{ cat.name }}</option>
+        }
+      </select>
+    </div>
+
+    @if (filteredItems().length === 0) {
+      <div class="py-12 text-center text-sm text-ink-muted">
+        لا توجد أصناف مضافة حالياً. اضغط «+ إضافة صنف جديد» للبدء.
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
+        @for (item of filteredItems(); track item.id) {
+          <div
+            class="flex gap-3.5 rounded-2xl border border-warm-border bg-cream p-3.5"
+            [class.opacity-60]="!item.available"
+          >
+            <img
+              [src]="item.imageUrl"
+              [alt]="item.name"
+              class="h-22 w-22 shrink-0 rounded-xl object-cover"
+              onerror="this.src='images/hero-feast.jpg'"
+            />
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-2">
+                <strong class="text-sm font-black text-ink">{{ item.name }}</strong>
+                <span class="whitespace-nowrap text-sm font-black text-spice">
+                  {{ item.price }} {{ store.settings().currency }}
+                </span>
+              </div>
+              <span class="mt-0.5 inline-block text-xs font-bold text-ink-muted">
+                {{ store.getCategoryName(item.categoryId) }}
+              </span>
+              <p class="my-1.5 line-clamp-2 text-xs text-ink-muted">{{ item.description }}</p>
+
+              <div class="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  class="cursor-pointer rounded-lg border border-warm-border bg-white px-2.5 py-1 text-xs font-extrabold"
+                  (click)="store.toggleMenuItemAvailability(item.id)"
+                >
+                  {{ item.available ? '✓ متاح' : '✕ غير متاح' }}
+                </button>
+                <button
+                  type="button"
+                  class="cursor-pointer rounded-lg border border-warm-border bg-white px-2.5 py-1 text-xs font-extrabold"
+                  (click)="store.toggleMenuItemFeatured(item.id)"
+                >
+                  {{ item.featured ? '★ مميز' : '☆ تمييز' }}
+                </button>
+                <button
+                  type="button"
+                  class="cursor-pointer rounded-lg border border-warm-border bg-white px-2.5 py-1 text-xs font-extrabold text-spice"
+                  (click)="openEditForm(item)"
+                >
+                  تعديل
+                </button>
+                <button
+                  type="button"
+                  class="cursor-pointer rounded-lg border border-red-200 bg-white px-2.5 py-1 text-xs font-extrabold text-red-600"
+                  (click)="deleteItem(item)"
+                >
+                  حذف
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,201 @@
+<section>
+  <div class="bg-gradient-to-l from-ink to-[#2a1e16] py-9 text-cream">
+    <div class="mx-auto max-w-7xl px-4">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+        <div>
+          <span class="mb-1 inline-block text-xs font-extrabold tracking-wide text-gold">
+            المنيو الرقمي التفاعلي
+          </span>
+          <h1 class="text-2xl font-black text-white sm:text-4xl">اختر أصنافك المفضلة</h1>
+          <p class="mt-2 max-w-xl text-sm leading-relaxed text-[#cbbeb0]">
+            أضف الأصناف إلى السلة، خصّص الإضافات والملاحظات، وأرسل طلبك مباشرة لواتساب الفرع الأقرب لك.
+          </p>
+        </div>
+
+        @if (store.branches().length > 0) {
+          <div
+            class="flex min-w-[min(22rem,100%)] flex-col gap-2 rounded-2xl border border-white/15 bg-white/10 p-4"
+          >
+            <label for="menu-branch-select" class="text-xs font-bold text-[#f3c46b]">
+              📍 الفرع المختار لاستلام الطلب:
+            </label>
+            <select
+              id="menu-branch-select"
+              class="w-full rounded-xl border border-white/20 bg-white px-3 py-2 text-xs font-bold text-ink"
+              [value]="store.selectedBranch()?.id ?? ''"
+              (change)="onBranchSelect($event)"
+            >
+              @for (branch of store.branches(); track branch.id) {
+                <option [value]="branch.id">
+                  {{ branch.name }} ({{ branch.city }}) — التوصيل {{ branch.deliveryFee }} {{ store.settings().currency }}
+                </option>
+              }
+            </select>
+            @if (store.selectedBranch(); as activeBranch) {
+              <div class="flex justify-between text-xs text-green-300">
+                <span>واتساب الفرع:</span>
+                <strong dir="ltr">{{ activeBranch.whatsappNumber }}</strong>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      @if (tableNumberFromQr()) {
+        <div
+          class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/40 bg-spice/25 px-4 py-3 text-sm"
+        >
+          <span>
+            🪑 مرحباً بك في <strong>{{ store.selectedBranch()?.name || store.settings().name }}</strong> — طاولة رقم
+            <strong>{{ tableNumberFromQr() }}</strong>
+          </span>
+          <a
+            routerLink="/cart"
+            [queryParams]="{ table: tableNumberFromQr() }"
+            class="font-extrabold text-[#f3c46b]"
+          >
+            إتمام طلب الطاولة ←
+          </a>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Sticky Category Tabs Bar with visible scroll indicators -->
+  @if (store.activeCategories().length > 0) {
+    <div
+      class="sticky top-[68px] z-30 border-b border-warm-border bg-cream/95 py-2.5 shadow-sm backdrop-blur-md"
+    >
+      <div class="mx-auto max-w-7xl px-4">
+        <app-category-tabs
+          [categories]="store.activeCategories()"
+          [selectedCategoryId]="filterService.selectedCategoryId()"
+          [totalItemsCount]="store.availableMenuItems().length"
+          [itemCountByCategory]="itemCountsByCategory()"
+          (selectCategory)="filterService.selectedCategoryId.set($event)"
+        />
+      </div>
+    </div>
+  }
+
+  <div class="mx-auto max-w-7xl px-4 pt-6 pb-14">
+    @if (store.menuItems().length === 0) {
+      <div class="mx-auto max-w-xl rounded-3xl border border-warm-border bg-white px-6 py-14 text-center shadow-xs">
+        <div class="mb-3 text-5xl">🍽️</div>
+        <h2 class="text-xl font-black text-ink">المنيو فارغ حالياً</h2>
+        <p class="mt-2 mb-6 text-sm leading-relaxed text-ink-muted">
+          يمكنك البدء بإضافة الأقسام والأصناف والصور والأسعار بكل حرية من لوحة تحكم الأدمن وستظهر هنا فوراً.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <a
+            routerLink="/admin/categories"
+            class="rounded-xl bg-ink px-5 py-3 text-sm font-extrabold text-white transition hover:bg-spice"
+          >
+            📂 إضافة الأقسام أولاً
+          </a>
+          <a
+            routerLink="/admin/menu"
+            class="rounded-xl bg-spice px-5 py-3 text-sm font-extrabold text-white transition hover:bg-spice-dark"
+          >
+            + إضافة أول صنف للمنيو
+          </a>
+        </div>
+      </div>
+    } @else {
+      <div class="mb-4 flex flex-wrap items-center gap-3">
+        <div class="relative flex-1 basis-64">
+          <span class="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2">🔍</span>
+          <input
+            type="search"
+            class="w-full rounded-xl border border-warm-border bg-white py-2.5 ps-10 pe-4 text-sm focus:border-spice focus:outline-none"
+            [ngModel]="filterService.searchQuery()"
+            (ngModelChange)="filterService.searchQuery.set($event)"
+            placeholder="ابحث عن صنف بالاسم أو الوصف..."
+          />
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          @for (qf of quickFilters; track qf.id) {
+            <button
+              type="button"
+              class="cursor-pointer rounded-full border px-3.5 py-2 text-xs font-bold transition"
+              [class]="
+                filterService.quickFilter() === qf.id
+                  ? 'border-spice bg-spice text-white'
+                  : 'border-warm-border bg-white text-[#4f443b] hover:border-spice'
+              "
+              (click)="filterService.quickFilter.set(qf.id)"
+            >
+              {{ qf.label }}
+            </button>
+          }
+        </div>
+
+        <select
+          class="rounded-xl border border-warm-border bg-white px-3.5 py-2.5 text-xs font-bold text-ink"
+          [value]="filterService.sortBy()"
+          (change)="onSortChange($event)"
+          aria-label="ترتيب الأصناف"
+        >
+          <option value="featured">الترتيب: الأكثر طلباً</option>
+          <option value="price-asc">السعر: من الأقل للأعلى</option>
+          <option value="price-desc">السعر: من الأعلى للأقل</option>
+          <option value="newest">الأحدث إضافة</option>
+        </select>
+      </div>
+
+      <div class="mb-5 flex items-center justify-between text-sm text-ink-muted">
+        <span>عرض <strong class="text-ink">{{ filterService.filteredItems().length }}</strong> صنف متاح</span>
+        @if (
+          filterService.selectedCategoryId() !== 'all' ||
+          filterService.searchQuery() ||
+          filterService.quickFilter() !== 'all'
+        ) {
+          <button
+            type="button"
+            class="cursor-pointer text-xs font-extrabold text-spice hover:underline"
+            (click)="filterService.resetFilters()"
+          >
+            إعادة تعيين الفلاتر
+          </button>
+        }
+      </div>
+
+      @if (filterService.filteredItems().length === 0) {
+        <div class="rounded-3xl border border-warm-border bg-white px-5 py-14 text-center">
+          <div class="mb-2 text-5xl">🔍</div>
+          <h3 class="text-lg font-extrabold text-ink">لا توجد أصناف مطابقة للبحث</h3>
+          <p class="mt-1 mb-5 text-sm text-ink-muted">
+            جرّب تغيير القسم أو مسح كلمة البحث لعرض جميع أصناف المنيو.
+          </p>
+          <button
+            type="button"
+            class="cursor-pointer rounded-xl bg-ink px-5 py-2.5 text-sm font-extrabold text-white"
+            (click)="filterService.resetFilters()"
+          >
+            عرض المنيو بالكامل
+          </button>
+        </div>
+      } @else {
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          @for (item of filterService.filteredItems(); track item.id) {
+            <app-menu-item-card
+              [item]="item"
+              [categoryName]="store.getCategoryName(item.categoryId)"
+              [currency]="store.settings().currency"
+              (openDetail)="activeDish.set($event)"
+              (quickAdd)="onQuickAdd($event)"
+            />
+          }
+        </div>
+      }
+    }
+  </div>
+
+  <app-item-detail-modal
+    [item]="activeDish()"
+    [currency]="store.settings().currency"
+    (closeModal)="activeDish.set(null)"
+    (confirmAdd)="onConfirmDetail($event)"
+  />
+</section>

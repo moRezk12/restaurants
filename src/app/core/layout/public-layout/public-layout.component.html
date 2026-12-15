@@ -1,0 +1,37 @@
+<div class="flex min-h-screen flex-col">
+  <app-navbar />
+
+  <main class="flex-1">
+    <router-outlet />
+  </main>
+
+  <app-footer />
+
+  <app-cart-drawer />
+
+  @if (!cart.isEmpty()) {
+    <div
+      class="no-print fixed right-3.5 bottom-3.5 left-3.5 z-45 flex items-center gap-2 rounded-2xl border border-white/15 bg-ink p-2 text-white shadow-2xl md:hidden"
+    >
+      <button
+        type="button"
+        class="flex flex-1 cursor-pointer items-center gap-2.5 px-2 py-1.5"
+        (click)="cart.openDrawer()"
+      >
+        <span class="grid h-7 min-w-7 place-items-center rounded-full bg-spice text-xs font-black">
+          {{ cart.totalCount() }}
+        </span>
+        <span class="text-sm font-bold">عرض السلة</span>
+        <strong class="ms-auto text-sm text-[#f3c46b]">
+          {{ cart.subtotal() }} {{ store.settings().currency }}
+        </strong>
+      </button>
+      <a
+        routerLink="/cart"
+        class="whitespace-nowrap rounded-xl bg-wa px-3.5 py-2.5 text-xs font-extrabold text-white"
+      >
+        إتمام الطلب ←
+      </a>
+    </div>
+  }
+</div>
